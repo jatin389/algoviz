@@ -189,12 +189,25 @@ describe('non-text contrast (WCAG 1.4.11)', () => {
   it.each(NAMES)('%s: every tone fill clears 3:1', (theme) => {
     const surface = channel(theme, 'surface')!;
     for (const tone of ALGO_TONES) {
-      // `blocked` is exempt: a wall reads as solid by being darker than the
-      // grid it sits in, so it cannot also be 3:1 away from it. Its contrast
-      // comes from the stroke every blocked mark carries, gated by
-      // `line-strong` above.
+      // `blocked` sits on the grid's floor rather than on a card, and has its
+      // own test below.
       if (tone === 'blocked') continue;
       expect(contrast(channel(theme, `tone-${tone}`)!, surface)).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it.each(NAMES)('%s: a wall stands out from the floor of the grid', (theme) => {
+    // The themes that draw an outline round every mark get their contrast there.
+    const stroke = THEME_VARS[theme]['viz-stroke-w'];
+    if (stroke !== undefined && stroke !== '0px') return;
+    const wall = channel(theme, 'tone-blocked')!;
+    expect(contrast(wall, channel(theme, 'surface-alt')!)).toBeGreaterThanOrEqual(3);
+    for (const tone of ['probe', 'settled', 'trace'] as const) {
+      const other = channel(theme, `tone-${tone}`)!;
+      for (const kind of ['deuteranopia', 'protanopia'] as const) {
+        const apart = distance(simulate(wall, kind), simulate(other, kind));
+        expect(apart, `${kind}: ${tone}`).toBeGreaterThanOrEqual(10);
+      }
     }
   });
 });
