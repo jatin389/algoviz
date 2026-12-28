@@ -18,6 +18,7 @@ import {
   SEARCHER_DEFAULTS,
   pathfinderUrlParams,
   coordRef,
+  wallsRef,
   graphUrlParams,
   GRAPH_DEFAULTS,
   dpUrlParams,
@@ -27,6 +28,7 @@ import {
   hashUrlParams,
   HASH_DEFAULTS,
 } from './urlParams';
+import { DEFAULT_SHAPE } from '@/utils/arrayShapes';
 
 // These factories are plain functions over `ref(...)`s, so every codec is
 // exercised directly here — no router, no mounted component, matching the
@@ -39,6 +41,8 @@ describe('sorterUrlParams', () => {
       size: ref(SORTER_DEFAULTS.size),
       speed: ref(SORTER_DEFAULTS.speed),
       seed: ref(1234),
+      shape: ref(DEFAULT_SHAPE),
+      custom: ref(null),
     });
 
   it('round-trips valid values', () => {
@@ -96,6 +100,7 @@ describe('searcherUrlParams', () => {
       speed: ref(SEARCHER_DEFAULTS.speed),
       seed: ref(1234),
       target: ref(SEARCHER_DEFAULTS.target),
+      custom: ref(null),
     });
 
   it('round-trips valid values', () => {
@@ -126,7 +131,7 @@ describe('searcherUrlParams', () => {
     const specs = build();
     expect(specs.size.decode('1e9')).toBe(50);
     expect(specs.size.decode('-5')).toBe(10);
-    expect(specs.target.decode('1e9')).toBe(99);
+    expect(specs.target.decode('1e9')).toBe(999);
     expect(specs.target.decode('-5')).toBe(0);
   });
 
@@ -150,6 +155,7 @@ describe('pathfinderUrlParams', () => {
         seed: ref(1234),
         start: coordRef({ ...defaultStart }),
         end: coordRef({ ...defaultEnd }),
+        walls: wallsRef(new Set()),
       },
       { rows: ROWS, cols: COLS },
     );

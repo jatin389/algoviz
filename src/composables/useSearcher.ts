@@ -1,4 +1,4 @@
-import { ref, reactive, computed } from 'vue';
+import { ref, reactive, computed, watch } from 'vue';
 import { algorithms } from '@/algorithms/search';
 import type { SearchAlgoKey } from '@/algorithms/search';
 import type { SearchStep } from '@/types';
@@ -34,6 +34,8 @@ export function useSearcher() {
   /** Reproduces the dataset exactly: same seed + same size = same array. */
   const seed = ref(randomSeed());
   const target = ref(0); // value being searched for
+  /** Values someone typed in, or null while the dataset comes from the seed. */
+  const custom = ref<number[] | null>(null);
 
   // ---- Live visualization state ---------------------------------------------
   const array = ref<number[]>([]); // current bar values (sorted ascending)
@@ -63,6 +65,13 @@ export function useSearcher() {
   function randomSortedArray(n: number) {
     const rng = createRng(seed.value);
     return Array.from({ length: n }, () => rng.int(1, 99)).sort((a, b) => a - b);
+  }
+
+  function install(values: number[]) {
+    baseArray = [...values];
+    array.value = [...baseArray];
+    maxValue.value = Math.max(...baseArray, 1);
+    player.reset();
   }
 
   function resetHighlights() {
@@ -138,22 +147,18 @@ export function useSearcher() {
    * dataset may not contain the old one.
    */
   function generate(keepTarget = false) {
-    baseArray = randomSortedArray(size.value);
-    array.value = [...baseArray];
-    maxValue.value = Math.max(...baseArray, 1);
-    player.reset();
+    custom.value = null;
+    install(randomSortedArray(size.value));
     if (!keepTarget) pickPresentTarget(createRng(seed.value));
   }
 
-  /** Install a caller-supplied dataset (custom array input). */
-  function setArray(values: number[]) {
+  /** Install a caller-supplied dataset, sorted because every search but linear needs it. */
+  function setArray(values: number[], keepTarget = false) {
     if (values.length === 0) return;
-    baseArray = [...values].sort((a, b) => a - b);
-    array.value = [...baseArray];
-    size.value = baseArray.length;
-    maxValue.value = Math.max(...baseArray, 1);
-    player.reset();
-    pickPresentTarget(createRng(seed.value));
+    custom.value = [...values];
+    size.value = values.length;
+    install([...values].sort((a, b) => a - b));
+    if (!keepTarget) pickPresentTarget(createRng(seed.value));
   }
 
   /** Pick a new random seed and rebuild from it. */
@@ -165,11 +170,21 @@ export function useSearcher() {
   // Hydrate from the URL BEFORE the initial generate(): a shared seed, size
   // or target must be in place before the first dataset is built, or the
   // link reproduces the wrong array.
-  const { hydrated } = useUrlState(searcherUrlParams({ algoKey, size, speed, seed, target }));
+  const { hydrated } = useUrlState(
+    searcherUrlParams({ algoKey, size, speed, seed, target, custom }),
+  );
 
   // Seed an initial dataset so the UI has something to show on mount, keeping
   // a target that came from a shared link rather than overwriting it.
-  generate(hydrated.has('target'));
+  if (custom.value) setArray(custom.value, hydrated.has('target'));
+  else generate(hydrated.has('target'));
+
+  // Either describes a different dataset. `setArray` also moves `size`, to the
+  // length of what was typed, and that must not throw the values away.
+  watch([size, seed], ([n, nextSeed], [, lastSeed]) => {
+    const onlyFollowsTyped = custom.value?.length === n && nextSeed === lastSeed;
+    if (!onlyFollowsTyped && player.canEdit.value) generate();
+  });
 
   return {
     // inputs
@@ -177,6 +192,7 @@ export function useSearcher() {
     speed,
     algoKey,
     seed,
+    custom,
     target,
     // state
     array,

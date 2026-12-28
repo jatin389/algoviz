@@ -5,6 +5,8 @@ import { mount, flushPromises } from '@vue/test-utils';
 import { createRouter, createMemoryHistory } from 'vue-router';
 import type { LocationQueryRaw } from 'vue-router';
 import { useSearcher } from './useSearcher';
+import { useSorter } from './useSorter';
+import { usePathfinder } from './usePathfinder';
 import { useGraphTraversal } from './useGraphTraversal';
 import { useMst, defaultOpScript } from './useMst';
 
@@ -215,5 +217,65 @@ describe('useMst URL hydration', () => {
     // Clicking "new graph" is a deliberate reset, not a link being restored.
     api.generate();
     expect(api.startId.value).toBe(0);
+  });
+});
+
+describe('typed arrays', () => {
+  // `setArray` moves the size to match what was typed, and the size used to
+  // rebuild a random dataset over it one tick later.
+  it('stay on screen when their length differs from the size slider', async () => {
+    const { api } = await mountWith(useSorter, { seed: '1' });
+    api.setArray([5, 3, 9]);
+    await flushPromises();
+    expect(api.array.value).toEqual([5, 3, 9]);
+  });
+
+  it('travel in the link, for a sort and for a search', async () => {
+    const { api, router } = await mountWith(useSorter, { seed: '1' });
+    api.setArray([5, 3, 9]);
+    await settleUrl();
+    expect(router.currentRoute.value.query.arr).toBe('5,3,9');
+
+    const sorted = await mountWith(useSorter, { seed: '1', arr: '5,3,9' });
+    await flushPromises();
+    expect(sorted.api.array.value).toEqual([5, 3, 9]);
+
+    const searched = await mountWith(useSearcher, { seed: '1', arr: '500,3,9', target: '500' });
+    await flushPromises();
+    expect(searched.api.array.value).toEqual([3, 9, 500]);
+    expect(searched.api.target.value).toBe(500);
+  });
+
+  it('give way as soon as a generated dataset is asked for', async () => {
+    const { api, router } = await mountWith(useSorter, { seed: '1', arr: '5,3,9' });
+    api.shape.value = 'reversed';
+    await settleUrl();
+    expect(api.array.value).toEqual([...api.array.value].sort((a, b) => b - a));
+    expect(router.currentRoute.value.query.arr).toBeUndefined();
+    expect(router.currentRoute.value.query.shape).toBe('reversed');
+  });
+});
+
+describe('pathfinding walls', () => {
+  it('open on a maze when nothing in the link says otherwise', async () => {
+    const { api } = await mountWith(usePathfinder, { algo: 'astar' });
+    expect(api.walls.size).toBeGreaterThan(50);
+    api.skipToEnd();
+    expect(api.path.value.length).toBeGreaterThan(0);
+  });
+
+  it('stay empty for a link made before walls were saved', async () => {
+    const { api } = await mountWith(usePathfinder, { seed: '7' });
+    expect(api.walls.size).toBe(0);
+  });
+
+  it('come back exactly as they were drawn', async () => {
+    const { api, router } = await mountWith(usePathfinder, { seed: '7' });
+    api.toggleWall(3, 4);
+    api.toggleWall(14, 24);
+    await settleUrl();
+    const { query } = router.currentRoute.value;
+    const again = await mountWith(usePathfinder, { ...query });
+    expect([...again.api.walls].sort()).toEqual(['14,24', '3,4']);
   });
 });

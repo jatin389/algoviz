@@ -113,3 +113,33 @@ export function decodeNumberList(raw: string, options?: ParseArrayOptions): numb
   const { values, error } = parseArrayInput(raw, options);
   return error === null ? values : undefined;
 }
+
+/**
+ * Pathfinding's walls, one bit per cell in row-major order, as URL-safe base64.
+ *
+ * Fixed length for a fixed grid, so a grid full of walls makes no longer a link
+ * than an empty one, and a string of any other length is not a grid.
+ */
+export function encodeWalls(walls: ReadonlySet<string>, rows: number, cols: number): string {
+  const bytes = new Uint8Array(Math.ceil((rows * cols) / 8));
+  for (let i = 0; i < rows * cols; i++) {
+    if (walls.has(`${Math.floor(i / cols)},${i % cols}`)) bytes[i >> 3] |= 128 >> (i & 7);
+  }
+  return btoa(String.fromCharCode(...bytes))
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
+}
+
+export function decodeWalls(raw: string, rows: number, cols: number): Set<string> | undefined {
+  const size = Math.ceil((rows * cols) / 8);
+  if (!/^[\w-]+$/.test(raw) || raw.length !== Math.ceil((size * 4) / 3)) return undefined;
+  const bytes = atob(raw.replace(/-/g, '+').replace(/_/g, '/'));
+  const walls = new Set<string>();
+  for (let i = 0; i < rows * cols; i++) {
+    if (bytes.charCodeAt(i >> 3) & (128 >> (i & 7))) {
+      walls.add(`${Math.floor(i / cols)},${i % cols}`);
+    }
+  }
+  return walls;
+}

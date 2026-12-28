@@ -16,7 +16,8 @@ const searcher = useSearcher();
 
 // Parsing lives here rather than in DatasetPanel, so that component stays a
 // dumb renderer like every other one in this repo.
-const customArray = ref('');
+// A link that carries typed values shows them in the box they were typed into.
+const customArray = ref(searcher.custom.value?.join(', ') ?? '');
 const customError = ref<string | null>(null);
 
 function applyCustomArray() {
@@ -25,17 +26,6 @@ function applyCustomArray() {
   // Binary search needs sorted input, so useSearcher sorts whatever it is given.
   if (!error) searcher.setArray(values);
 }
-
-// Changing the size slider (only possible while editable) rebuilds the dataset.
-watch(searcher.size, () => {
-  if (searcher.canEdit.value) searcher.generate();
-});
-
-// Typing a seed rebuilds from it, which is what makes a seed reproducible:
-// the same number always yields the same array and target.
-watch(searcher.seed, () => {
-  if (searcher.canEdit.value) searcher.generate();
-});
 
 // Switching algorithms mid-view resets any finished run to a clean state so the
 // bars aren't left painted from a previous algorithm's run.

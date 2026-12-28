@@ -6,17 +6,24 @@
 import AvPanel from '@/components/ui/AvPanel.vue';
 import AvButton from '@/components/ui/AvButton.vue';
 import AvTextField from '@/components/ui/AvTextField.vue';
+import { ARRAY_SHAPES } from '@/utils/arrayShapes';
+import type { ArrayShape } from '@/utils/arrayShapes';
 
 defineProps<{
   seed: number;
   custom: string;
   error: string | null;
   canEdit: boolean;
+  /** Left out where the order of the values cannot matter, as for a search. */
+  shape?: ArrayShape;
 }>();
+
+const shapes = Object.entries(ARRAY_SHAPES) as [ArrayShape, (typeof ARRAY_SHAPES)[ArrayShape]][];
 
 const emit = defineEmits<{
   'update:seed': [value: number];
   'update:custom': [value: string];
+  'update:shape': [value: ArrayShape];
   apply: []; // parse + install the custom array
   randomize: []; // pick a new random seed, then regenerate
 }>();
@@ -33,6 +40,22 @@ function onSeedInput(value: string) {
 
 <template>
   <AvPanel title="Dataset">
+    <div v-if="shape" class="mb-4">
+      <div class="grid grid-cols-2 gap-2">
+        <AvButton
+          v-for="[key, item] in shapes"
+          :key="key"
+          variant="selector"
+          :active="key === shape"
+          :disabled="!canEdit"
+          @click="emit('update:shape', key)"
+        >
+          {{ item.name }}
+        </AvButton>
+      </div>
+      <p class="mt-3 text-sm text-ink-muted">{{ ARRAY_SHAPES[shape].note }}</p>
+    </div>
+
     <div class="space-y-4">
       <AvTextField
         label="Seed"

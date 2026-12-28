@@ -67,6 +67,7 @@ const caption = computed(() => {
         :can-edit="finder.canEdit.value"
         @clear-walls="finder.clearWalls()"
         @randomize-walls="finder.shuffleWalls()"
+        @new-maze="finder.newMaze()"
       />
     </template>
   </AvWorkbench>
