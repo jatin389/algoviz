@@ -1,6 +1,7 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildSiteFiles, renderPage } from './sitePages';
+import type { BuiltChunk } from './sitePages';
 import { CATEGORY_PAGES, INDEXED_PAGES } from '../src/site/pages';
 
 const shell = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
@@ -58,5 +59,42 @@ describe('site pages', () => {
 
   it('refuses a shell it cannot fill in', () => {
     expect(() => renderPage('<html></html>', '')).toThrow();
+  });
+});
+
+describe('script preloads', () => {
+  const chunk = (name: string, imports: string[] = [], isEntry = false): BuiltChunk => ({
+    fileName: `${name}.js`,
+    facadeModuleId: name.endsWith('View') ? `/repo/src/views/${name}.vue` : null,
+    isEntry,
+    imports: imports.map((file) => `${file}.js`),
+  });
+  const views = readdirSync('src/views').filter((file) => file.endsWith('View.vue'));
+  const chunks = [
+    chunk('entry', [], true),
+    chunk('shared', ['entry']),
+    chunk('canvas', ['shared']),
+    ...views.map((file) => chunk(file.replace('.vue', ''), ['shared', 'entry'])),
+  ];
+  chunks.find((c) => c.fileName === 'HeapView.js')!.imports.push('canvas.js');
+  const files = buildSiteFiles(shell, live, chunks);
+  const preloaded = (file: string) =>
+    [...files.get(file)!.matchAll(/modulepreload" crossorigin href="([^"]+)"/g)].map((m) => m[1]);
+
+  it("names a page's own scripts and nobody else's", () => {
+    expect(preloaded('heap/index.html').sort()).toEqual([
+      '/algoviz/HeapView.js',
+      '/algoviz/canvas.js',
+      '/algoviz/shared.js',
+    ]);
+    expect(preloaded('bst/index.html')).not.toContain('/algoviz/canvas.js');
+  });
+
+  it('adds the frame around an embedded page', () => {
+    expect(preloaded('embed/heap/index.html')).toContain('/algoviz/EmbedView.js');
+  });
+
+  it('fails the build when a page has no view', () => {
+    expect(() => buildSiteFiles(shell, live, [chunk('entry', [], true)])).toThrow(/no built chunk/);
   });
 });

@@ -6,7 +6,7 @@ import { createRng, randomSeed } from '@/utils/rng';
 import type { Rng } from '@/utils/rng';
 import { useStepPlayer } from './useStepPlayer';
 import { useUrlState } from './useUrlState';
-import { searcherUrlParams } from './urlParams';
+import { searcherUrlParams } from './urlParams/searcher';
 
 // Mirrors the matching fields on SearchStep, which are `number | null` because
 // the bounds are cleared once a run terminates. Declared explicitly because the

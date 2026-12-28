@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed } from 'vue';
-import type { Component } from 'vue';
+import { computed, defineAsyncComponent } from 'vue';
+import type { AsyncComponentLoader } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { embeddableRoutes } from '@/router';
 import { useTheme } from '@/composables/useTheme';
@@ -27,7 +27,9 @@ const category = computed(() => String(route.params.category ?? ''));
 
 const target = computed(() => embeddableRoutes.find((record) => record.name === category.value));
 
-const view = computed(() => target.value?.component as Component | undefined);
+const view = computed(() =>
+  target.value ? defineAsyncComponent(target.value.component as AsyncComponentLoader) : undefined,
+);
 
 // An unknown or non-embeddable category matched this route rather than the
 // catch-all (the embed record is declared first), so the redirect has to happen

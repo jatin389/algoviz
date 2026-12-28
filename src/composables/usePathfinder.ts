@@ -6,7 +6,7 @@ import { buildMaze } from '@/utils/maze';
 import { createRng, randomSeed } from '@/utils/rng';
 import { useStepPlayer } from './useStepPlayer';
 import { useUrlState } from './useUrlState';
-import { pathfinderUrlParams, coordRef, wallsRef } from './urlParams';
+import { pathfinderUrlParams, coordRef, wallsRef } from './urlParams/pathfinder';
 
 const ROWS = 15;
 const COLS = 25;

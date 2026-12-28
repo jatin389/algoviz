@@ -31,4 +31,12 @@ useLastVisited().trackLastVisited(router, (name) => navRouteNames.has(name));
 
 syncHead(router);
 
-createApp(App).use(router).mount('#app');
+const app = createApp(App).use(router);
+
+// Wait for the first page's own code, so the header and footer never show with
+// nothing between them, and an embed never flashes the site around itself. A
+// failed load still mounts, because the header is then the way out.
+router
+  .isReady()
+  .catch(() => {})
+  .then(() => app.mount('#app'));

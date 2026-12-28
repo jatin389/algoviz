@@ -34,12 +34,13 @@ Plus, app-wide:
 
   Colour is a single layer of semantic tokens (`src/style.css`), surfaced through Tailwind and
   consumed via one shared algorithm-state vocabulary (`src/theme/tones.ts`). A mark carries its
-  state in fill *and* in texture and outline, so the themes that give up hue — Monochrome,
+  state in fill _and_ in texture and outline, so the themes that give up hue — Monochrome,
   Terminal, High Contrast — stay readable without any component branching on the theme. That same
   encoding is what makes the app work under Windows High Contrast and in print.
 
   Every palette is gated by `src/theme/contrast.test.ts`, which parses the tokens out of the
   stylesheet and asserts WCAG contrast plus deuteranope and protanope separation.
+
 - **Responsive** layout for desktop and tablet, with controls locked while an algorithm is actively running.
 - **Shareable URLs** — every category mirrors its configuration into the address bar, so any run is a link, and a seed replays the same dataset on any browser.
 - **Embeddable** — the same visualizers render without site chrome at `/embed/<category>`, for dropping into a post or a slide deck.
@@ -89,9 +90,9 @@ npm run test       # run every algorithm's unit tests (Vitest)
 
 Every branch deploys. A repository only ever gets **one** GitHub Pages site, so branches share it and are separated by directory rather than getting a site each:
 
-| Branch | URL |
-| --- | --- |
-| `main` | `https://jatin389.github.io/algoviz/` |
+| Branch        | URL                                                    |
+| ------------- | ------------------------------------------------------ |
+| `main`        | `https://jatin389.github.io/algoviz/`                  |
 | anything else | `https://jatin389.github.io/algoviz/preview/<branch>/` |
 
 `.github/workflows/deploy.yml` runs on a push to any branch: it gates on lint, type-check and tests, builds with the base path for that branch, and commits the result into the right folder of the `gh-pages` branch, which is what Pages serves. A deploy of `main` replaces the site root but leaves `preview/` untouched, so previews survive. Slashes in a branch name are flattened (`feat/new-sort` → `preview/feat-new-sort`).
@@ -110,7 +111,7 @@ Algorithm and data-structure logic is fully decoupled from rendering. Each algor
 
 **`useStepPlayer` is the shared animation engine.** It owns the timer chain, the `idle → running ↔ paused → done` status machine, elapsed timing, and the recorded history of every snapshot a run produces — which is what makes stepping backwards and scrubbing possible, since generators only run forwards. The continuous categories (`useSorter`, `useSearcher`, `usePathfinder`, `useGraphTraversal`, `useDp`, `useMst`, `useHashTable`, `useConcurrency`, `useSandbox`) each supply just the category-specific parts: how to build a generator, and what a snapshot means when painted onto the screen.
 
-That callback, `applyStep`, **must be idempotent and absolute** — it is called on forward ticks, backward scrubs and arbitrary seeks, so accumulating in it (`stats.steps += 1`) silently corrupts the moment a user scrubs back. Anything counted per-step comes from the player instead. Its counterpart `onAdvance` carries the effects that belong to *advancing* rather than to displaying — it fires only on forward advances, never on a backward scrub or a seek — which is what makes it safe to hang the audio cues off it.
+That callback, `applyStep`, **must be idempotent and absolute** — it is called on forward ticks, backward scrubs and arbitrary seeks, so accumulating in it (`stats.steps += 1`) silently corrupts the moment a user scrubs back. Anything counted per-step comes from the player instead. Its counterpart `onAdvance` carries the effects that belong to _advancing_ rather than to displaying — it fires only on forward advances, never on a backward scrub or a seek — which is what makes it safe to hang the audio cues off it.
 
 `useBST` and `useHeap` have no single run to play: each insert, search or delete is a short run of its own that starts from wherever the last one ended. `useOperationPlayer` keeps the structure from before the current operation, plays the operation on the same step player, and folds the result in when the next one starts, so Reset undoes it.
 
@@ -142,7 +143,7 @@ src/
 ├── composables/
 │   ├── useStepPlayer.ts     # the shared playback engine + step history
 │   ├── useStepDelay.ts      # the one speed -> delay mapping
-│   ├── useUrlState.ts, urlParams.ts   # shareable configuration in the hash query
+│   ├── useUrlState.ts, urlParams/     # shareable configuration in the hash query
 │   ├── useSorter.ts, useSearcher.ts, usePathfinder.ts
 │   ├── useBST.ts, useHeap.ts, useGraphTraversal.ts
 │   ├── useDp.ts, useMst.ts, useHashTable.ts
@@ -202,9 +203,9 @@ Each other category defines its own snapshot shape suited to its domain (e.g. pa
 
 Both come off the same `line` tag, so nothing extra is asked of a generator to get the source view. `algorithms/source.ts` supplies the two halves that make it work:
 
-The **text** is imported with Vite's `?raw`, not read from `generator.toString()`. `toString()` is the obvious move and it is wrong twice over: esbuild strips comments and rewrites whitespace in a production build, so what is on screen would stop being what is in the repo, and the line numbers would stop lining up with it. `?raw` inlines the file's exact bytes as a string literal, which minification leaves alone. The cost is that every generator file backing a source view ships its own text: 30 files, ~98 kB raw, and it is the single largest contributor to the bundle. That is a deliberate trade — the source view is only honest if it shows the real file — but it is worth knowing before adding a thirty-first.
+The **text** is imported with Vite's `?raw`, not read from `generator.toString()`. `toString()` is the obvious move and it is wrong twice over: esbuild strips comments and rewrites whitespace in a production build, so what is on screen would stop being what is in the repo, and the line numbers would stop lining up with it. `?raw` inlines the file's exact bytes as a string literal, which minification leaves alone. The cost is that every generator file backing a source view ships its own text: 30 files, ~98 kB raw. Each category's share loads with that category. That is a deliberate trade — the source view is only honest if it shows the real file — but it is worth knowing before adding a thirty-first.
 
-Since the DP, union-find and hashing categories landed, the app bundle is ~497 kB (~156 kB gzipped) and the build prints Vite's "chunks are larger than 500 kB" warning. Nothing is broken and the app is eagerly loaded on purpose (see `router/index.ts` on why views are not lazy chunks), but this is the point at which the next category should probably come with a code-splitting decision rather than without one.
+Each category is its own chunk, and so is what it alone needs: its generators, their source text and its URL settings (`composables/urlParams/`, one file per category). Two things keep that split honest. `urlParams/index.ts` re-exports everything for the tests, but a composable must import its own file, because one import of the index pulls every registry back into one chunk. And the router takes its algorithm counts from `site/counts.ts` rather than from the registries; a test fails when that file is out of date. `build/sitePages.ts` writes preload tags into each page's HTML so the split costs no extra round trips.
 
 The **mapping** from a pseudocode index to the source line(s) that yield it is parsed out of that text by `buildSourceMap`, rather than written by hand — the tag numbers already live in the `yield` calls, and a hand-kept table would go stale the first time anyone inserted a line above one. That parse is a regex, which makes it the fragile part: a `yield` reformatted across two lines stops matching and the highlight silently vanishes. `source.test.ts` pins it from both directions — every tag a generator actually emits must resolve to a line, and every line the map points at must really contain a `yield`.
 
