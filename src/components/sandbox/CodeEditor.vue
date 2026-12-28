@@ -25,7 +25,10 @@ const lineNumbers = computed(() => {
   return Array.from({ length: count }, (_, i) => i + 1);
 });
 
-/** Keep the gutter aligned while the textarea scrolls. */
+/**
+ * Keep the gutter aligned while the textarea scrolls. Long lines scroll sideways
+ * instead of wrapping, or every number under a wrapped line would be wrong.
+ */
 const scrollTop = ref(0);
 function onScroll(event: Event) {
   scrollTop.value = (event.target as HTMLTextAreaElement).scrollTop;
@@ -93,6 +96,7 @@ function onInput(event: Event) {
         ref="textarea"
         :value="modelValue"
         :disabled="disabled"
+        wrap="off"
         spellcheck="false"
         autocomplete="off"
         autocorrect="off"
