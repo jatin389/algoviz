@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useHeap } from '@/composables/useHeap';
+import AvWorkbench from '@/components/ui/AvWorkbench.vue';
 import AvPanel from '@/components/ui/AvPanel.vue';
 import AvStatCell from '@/components/ui/AvStatCell.vue';
 import AvStatusPill from '@/components/ui/AvStatusPill.vue';
@@ -124,24 +125,25 @@ const isEmpty = computed(() => heap.heap.value.length === 0);
 </script>
 
 <template>
-  <div class="grid gap-4 lg:grid-cols-[minmax(0,340px)_1fr]">
-    <!-- Left column -->
-    <div class="flex flex-col gap-4">
-      <HeapControls
-        :can-edit="heap.canEdit.value"
-        :speed="heap.speed.value"
-        :is-min-heap="heap.isMinHeap.value"
-        @insert="heap.insert($event)"
-        @extract="heap.extractRoot()"
-        @toggle-mode="heap.toggleMode()"
-        @seed="heap.seed($event)"
-        @reset="heap.reset()"
-        @update:speed="heap.speed.value = $event"
-      />
-    </div>
+  <AvWorkbench>
+    <template #stage>
+      <AvPanel title="Heap">
+        <div class="av-stage flex items-center justify-center rounded-xl bg-surface-alt p-3">
+        <p v-if="isEmpty" class="text-sm text-ink-faint">
+          The heap is empty — insert a value to get started.
+        </p>
+        <TreeDiagram
+          v-else
+          :nodes="nodes"
+          :edges="edges"
+          :view-box-width="viewBoxWidth"
+          :view-box-height="viewBoxHeight"
+        />
+        </div>
+      </AvPanel>
+    </template>
 
-    <!-- Right column -->
-    <div class="flex flex-col gap-4">
+    <template #readout>
       <AvPanel title="Stats">
         <template #header>
           <AvStatusPill :status="heap.status.value" />
@@ -158,21 +160,23 @@ const isEmpty = computed(() => heap.heap.value.length === 0);
           }}</span>
         </p>
       </AvPanel>
+    </template>
 
-      <AvPanel class="flex min-h-[280px] flex-1 items-center justify-center">
-        <p v-if="isEmpty" class="text-sm text-ink-faint">
-          The heap is empty — insert a value to get started.
-        </p>
-        <TreeDiagram
-          v-else
-          :nodes="nodes"
-          :edges="edges"
-          :view-box-width="viewBoxWidth"
-          :view-box-height="viewBoxHeight"
-          class="max-h-[55vh]"
-        />
-      </AvPanel>
+    <template #setup>
+      <HeapControls
+        :can-edit="heap.canEdit.value"
+        :speed="heap.speed.value"
+        :is-min-heap="heap.isMinHeap.value"
+        @insert="heap.insert($event)"
+        @extract="heap.extractRoot()"
+        @toggle-mode="heap.toggleMode()"
+        @seed="heap.seed($event)"
+        @reset="heap.reset()"
+        @update:speed="heap.speed.value = $event"
+      />
+    </template>
 
+    <template #details>
       <!-- Raw array — reinforces that a heap IS an array under the hood. -->
       <AvPanel title="Backing Array">
         <div v-if="isEmpty" class="text-sm text-ink-faint">Empty.</div>
@@ -194,6 +198,6 @@ const isEmpty = computed(() => heap.heap.value.length === 0);
           </div>
         </div>
       </AvPanel>
-    </div>
-  </div>
+    </template>
+  </AvWorkbench>
 </template>

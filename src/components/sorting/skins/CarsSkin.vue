@@ -12,13 +12,13 @@ function carLeftPercent(value: number, maxValue: number): string {
 </script>
 
 <template>
-  <div class="flex min-h-[280px] flex-1 flex-col gap-px rounded-xl bg-surface-alt p-3">
+  <div class="flex min-h-0 flex-1 overflow-y-auto flex-col gap-px rounded-xl bg-surface-alt p-3">
     <div
       v-for="item in items"
       :key="item.key"
       data-testid="sort-skin-item"
       :data-tone="item.tone"
-      class="relative flex min-h-0 flex-1 items-center gap-2"
+      class="relative flex min-h-3 flex-1 items-center gap-2"
     >
       <span class="nums w-6 shrink-0 text-right text-[10px] text-ink-faint">{{ item.index }}</span>
       <div class="relative h-4 min-h-0 flex-1 rounded-mark border-b border-line">

@@ -108,7 +108,7 @@ function rowClass(index: number): string {
 </script>
 
 <template>
-  <AvPanel title="Buckets" class="flex h-full flex-col">
+  <AvPanel title="Buckets">
     <template #header>
       <div class="flex flex-wrap items-center gap-3 text-xs text-ink-muted">
         <span class="flex items-center gap-1.5"
@@ -121,7 +121,7 @@ function rowClass(index: number): string {
     <!-- A scroll container, never a shrink: at capacity 64 the rows must stay
          the same readable size they are at capacity 8, because the thing being
          compared across capacities is how crowded the table looks. -->
-    <div class="max-h-[32rem] flex-1 overflow-y-auto pr-1">
+    <div class="max-h-[max(18rem,50vh)] overflow-y-auto pr-1">
       <ol class="space-y-1">
         <li
           v-for="(bucket, index) in buckets"

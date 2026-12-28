@@ -2,11 +2,12 @@
 import { computed } from 'vue';
 import { useConcurrency } from '@/composables/useConcurrency';
 import { useIsEmbed } from '@/composables/useIsEmbed';
+import AvWorkbench from '@/components/ui/AvWorkbench.vue';
+import TransportBar from '@/components/TransportBar.vue';
 import ConcurrencyControls from '@/components/concurrency/ConcurrencyControls.vue';
 import ConcurrencyGuide from '@/components/concurrency/ConcurrencyGuide.vue';
 import ScheduleList from '@/components/concurrency/ScheduleList.vue';
 import ThreadLanes from '@/components/concurrency/ThreadLanes.vue';
-import PlaybackScrubber from '@/components/PlaybackScrubber.vue';
 import AvPanel from '@/components/ui/AvPanel.vue';
 import AvStatCell from '@/components/ui/AvStatCell.vue';
 import AvStatusPill from '@/components/ui/AvStatusPill.vue';
@@ -42,40 +43,27 @@ const cells = computed(() => [
 </script>
 
 <template>
-  <div class="grid gap-4 lg:grid-cols-[minmax(0,360px)_1fr]">
-    <!-- Left column -->
-    <div class="flex flex-col gap-4">
-      <ConcurrencyGuide v-if="!isEmbed" />
-      <ConcurrencyControls
-        v-model:scenario="concurrency.scenarioKey.value"
-        v-model:speed="concurrency.speed.value"
-        :status="concurrency.status.value"
-        :can-edit="concurrency.canEdit.value"
-        :is-running="concurrency.isRunning.value"
-        :is-paused="concurrency.isPaused.value"
-        :has-schedule="concurrency.schedule.value.length > 0"
-        :seed="concurrency.seed.value"
-        @run="concurrency.run()"
-        @pause="concurrency.pause()"
-        @reset="concurrency.reset()"
-        @randomize="concurrency.randomizeSeed()"
-        @update:seed="concurrency.seed.value = $event"
+  <AvWorkbench>
+    <template #stage>
+      <ThreadLanes
+        :scenario="concurrency.scenario.value"
+        :threads="concurrency.threads.value"
+        :shared-mem="concurrency.sharedMem.value"
+        :lock-owners="concurrency.lockOwners.value"
+        :last-action="concurrency.lastAction.value"
+        :violated="concurrency.violatedNow.value"
       />
-      <PlaybackScrubber
-        :cursor="concurrency.cursor.value"
-        :buffered-count="concurrency.bufferedCount.value"
-        :fully-buffered="concurrency.fullyBuffered.value"
-        :can-step-back="concurrency.canStepBack.value"
-        :can-step-forward="concurrency.canStepForward.value"
-        @seek="concurrency.seek($event)"
-        @step-back="concurrency.stepBack()"
-        @step-forward="concurrency.stepForward()"
-        @skip-to-end="concurrency.skipToEnd()"
-      />
-    </div>
+    </template>
 
-    <!-- Right column -->
-    <div class="flex flex-col gap-4">
+    <template #transport>
+      <TransportBar
+        v-model:speed="concurrency.speed.value"
+        :player="concurrency"
+        :blocked="concurrency.schedule.value.length === 0"
+      />
+    </template>
+
+    <template #readout>
       <AvPanel title="Search">
         <template #header>
           <AvStatusPill :status="verdictStatus" :label="verdictLabel" />
@@ -90,23 +78,26 @@ const cells = computed(() => [
         </div>
         <p class="text-sm text-ink-muted">{{ verdict }}</p>
       </AvPanel>
+    </template>
 
+    <template #setup>
+      <ConcurrencyControls
+        v-model:scenario="concurrency.scenarioKey.value"
+        :can-edit="concurrency.canEdit.value"
+        :seed="concurrency.seed.value"
+        @randomize="concurrency.randomizeSeed()"
+        @update:seed="concurrency.seed.value = $event"
+      />
+      <ConcurrencyGuide v-if="!isEmbed" />
+    </template>
+
+    <template #details>
       <ScheduleList
         :outcomes="concurrency.search.value?.outcomes ?? []"
         :selected="concurrency.schedule.value"
         :summary="concurrency.summary.value"
         @select="concurrency.selectSchedule($event)"
       />
-
-      <ThreadLanes
-        class="flex-1"
-        :scenario="concurrency.scenario.value"
-        :threads="concurrency.threads.value"
-        :shared-mem="concurrency.sharedMem.value"
-        :lock-owners="concurrency.lockOwners.value"
-        :last-action="concurrency.lastAction.value"
-        :violated="concurrency.violatedNow.value"
-      />
-    </div>
-  </div>
+    </template>
+  </AvWorkbench>
 </template>

@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { useBST } from '@/composables/useBST';
 import type { BSTNode, BSTPhase } from '@/types';
+import AvWorkbench from '@/components/ui/AvWorkbench.vue';
 import AvPanel from '@/components/ui/AvPanel.vue';
 import AvStatCell from '@/components/ui/AvStatCell.vue';
 import AvStatusPill from '@/components/ui/AvStatusPill.vue';
@@ -115,23 +116,25 @@ const isEmpty = computed(() => bst.tree.value === null);
 </script>
 
 <template>
-  <div class="grid gap-4 lg:grid-cols-[minmax(0,340px)_1fr]">
-    <!-- Left column -->
-    <div class="flex flex-col gap-4">
-      <BstControls
-        :can-edit="bst.canEdit.value"
-        :speed="bst.speed.value"
-        @insert="bst.insert($event)"
-        @search="bst.search($event)"
-        @remove="bst.remove($event)"
-        @seed="bst.seed($event)"
-        @reset="bst.reset()"
-        @update:speed="bst.speed.value = $event"
-      />
-    </div>
+  <AvWorkbench>
+    <template #stage>
+      <AvPanel title="Tree">
+        <div class="av-stage flex items-center justify-center rounded-xl bg-surface-alt p-3">
+        <p v-if="isEmpty" class="text-sm text-ink-faint">
+          The tree is empty — insert a value to get started.
+        </p>
+        <TreeDiagram
+          v-else
+          :nodes="nodes"
+          :edges="edges"
+          :view-box-width="viewBoxWidth"
+          :view-box-height="viewBoxHeight"
+        />
+        </div>
+      </AvPanel>
+    </template>
 
-    <!-- Right column -->
-    <div class="flex flex-col gap-4">
+    <template #readout>
       <AvPanel title="Stats">
         <template #header>
           <AvStatusPill :status="bst.status.value" />
@@ -144,20 +147,19 @@ const isEmpty = computed(() => bst.tree.value === null);
           {{ result }}
         </p>
       </AvPanel>
+    </template>
 
-      <AvPanel class="flex min-h-[320px] flex-1 items-center justify-center">
-        <p v-if="isEmpty" class="text-sm text-ink-faint">
-          The tree is empty — insert a value to get started.
-        </p>
-        <TreeDiagram
-          v-else
-          :nodes="nodes"
-          :edges="edges"
-          :view-box-width="viewBoxWidth"
-          :view-box-height="viewBoxHeight"
-          class="max-h-[60vh]"
-        />
-      </AvPanel>
-    </div>
-  </div>
+    <template #setup>
+      <BstControls
+        :can-edit="bst.canEdit.value"
+        :speed="bst.speed.value"
+        @insert="bst.insert($event)"
+        @search="bst.search($event)"
+        @remove="bst.remove($event)"
+        @seed="bst.seed($event)"
+        @reset="bst.reset()"
+        @update:speed="bst.speed.value = $event"
+      />
+    </template>
+  </AvWorkbench>
 </template>

@@ -223,7 +223,7 @@ function onPointerEnter(cell: GridCell) {
 </script>
 
 <template>
-  <AvPanel class="flex h-full flex-col">
+  <AvPanel>
     <div class="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
       <h2 class="text-xs font-semibold uppercase tracking-wider text-ink-faint">Grid</h2>
 
@@ -253,7 +253,7 @@ function onPointerEnter(cell: GridCell) {
       role="grid"
       :aria-label="gridLabel"
       aria-describedby="grid-help"
-      class="grid flex-1 select-none gap-px rounded-xl bg-line p-1"
+      class="grid w-full select-none gap-px rounded-xl bg-line p-1"
       :class="canEdit ? 'touch-none' : ''"
       :style="{
         gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,

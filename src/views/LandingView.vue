@@ -1,11 +1,25 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
+import type { RouteRecordRaw } from 'vue-router';
 import { navRoutes } from '@/router';
 import { useLastVisited } from '@/composables/useLastVisited';
+import { THEMES } from '@/theme/themes';
+import CategoryGlyph from '@/components/landing/CategoryGlyph.vue';
+import HeroRun from '@/components/landing/HeroRun.vue';
 
 // The grid is derived from `navRoutes`, not a hand-maintained list — adding a
-// category to the router is the only edit needed for it to show up here.
+// category to the router is the only edit needed for it to show up here. Its
+// `group` decides which heading it lands under.
+const groups = computed(() => {
+  const byName = new Map<string, RouteRecordRaw[]>();
+  for (const route of navRoutes) {
+    const name = route.meta?.group ?? 'More';
+    byName.set(name, [...(byName.get(name) ?? []), route]);
+  }
+  return [...byName].map(([name, routes]) => ({ name, routes }));
+});
+
 const { lastVisited } = useLastVisited();
 
 // Resolve the stored route name back to a live route. A name that no longer
@@ -16,90 +30,80 @@ const resumeRoute = computed(() =>
 );
 
 // Counting what the app actually contains beats claiming it is comprehensive,
-// and it cannot go stale — both numbers come from the registries themselves.
-const algorithmCount = computed(() =>
-  navRoutes.reduce((total, route) => total + (route.meta?.count ?? 0), 0),
-);
+// and it cannot go stale — every number comes from a registry.
+const counts = computed(() => [
+  { label: 'Categories', value: navRoutes.length },
+  {
+    label: 'Algorithms',
+    value: navRoutes.reduce((total, route) => total + (route.meta?.count ?? 0), 0),
+  },
+  { label: 'Themes', value: THEMES.length },
+]);
 </script>
 
 <template>
-  <div class="space-y-12">
-    <!-- Hero.
-         Left-aligned and set at the top of the display scale. The previous
-         version was centred body copy at roughly the same size as everything
-         below it, which gave the page no entry point — centring is the layout
-         you reach for when you have not decided what matters. -->
-    <section class="max-w-3xl">
-      <p class="text-2xs font-semibold uppercase text-accent">Algorithm Visualizer</p>
-      <h2 class="mt-3 font-display text-d-1 font-extrabold text-ink sm:text-d-2">
-        See how algorithms actually run.
-      </h2>
-      <p class="mt-4 max-w-2xl text-base text-ink-muted">
-        Every algorithm here is a generator that yields a snapshot after each meaningful step.
-        Nothing is pre-rendered or faked — play, pause and scrub through the real sequence of
-        comparisons, swaps and visits, one step at a time.
-      </p>
+  <div class="space-y-10 sm:space-y-12">
+    <section class="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-12">
+      <div>
+        <h1 class="font-display text-d-1 font-extrabold text-ink sm:text-d-2">
+          See how algorithms actually run.
+        </h1>
+        <p class="mt-4 max-w-xl text-base text-ink-muted">
+          Play, pause and step backwards through every comparison, swap and visit. What you see is
+          the real algorithm working on real data, and you can change the data.
+        </p>
 
-      <dl class="mt-7 flex flex-wrap gap-x-8 gap-y-3">
-        <div>
-          <dt class="text-2xs uppercase text-ink-faint">Categories</dt>
-          <dd class="nums font-mono text-xl font-semibold text-ink">{{ navRoutes.length }}</dd>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <RouterLink
+            to="/sorting"
+            class="rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-accent-ink transition-opacity hover:opacity-90"
+            >Start with sorting</RouterLink
+          >
+          <RouterLink
+            v-if="resumeRoute && resumeRoute.name !== 'sorting'"
+            :to="resumeRoute.path"
+            class="rounded-xl border border-line-strong px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-accent hover:text-accent"
+            >Continue with {{ resumeRoute.meta?.label }}</RouterLink
+          >
+          <RouterLink
+            v-else
+            to="/sandbox"
+            class="rounded-xl border border-line-strong px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-accent hover:text-accent"
+            >Write your own</RouterLink
+          >
         </div>
-        <div>
-          <dt class="text-2xs uppercase text-ink-faint">Algorithms</dt>
-          <dd class="nums font-mono text-xl font-semibold text-ink">{{ algorithmCount }}</dd>
-        </div>
-        <div>
-          <dt class="text-2xs uppercase text-ink-faint">Themes</dt>
-          <dd class="nums font-mono text-xl font-semibold text-ink">8</dd>
-        </div>
-      </dl>
+
+        <dl class="mt-8 flex flex-wrap gap-x-8 gap-y-3">
+          <div v-for="item in counts" :key="item.label">
+            <dt class="text-2xs uppercase text-ink-faint">{{ item.label }}</dt>
+            <dd class="nums font-mono text-xl font-semibold text-ink">{{ item.value }}</dd>
+          </div>
+        </dl>
+      </div>
+
+      <HeroRun />
     </section>
 
-    <!-- Continue where you left off -->
-    <section v-if="resumeRoute">
-      <RouterLink
-        :to="resumeRoute.path"
-        class="group flex items-center justify-between gap-4 rounded-xl border border-accent/40 bg-accent-soft px-5 py-4 transition-colors hover:border-accent"
-      >
-        <span>
-          <span class="block text-2xs font-semibold uppercase text-accent">
-            Continue where you left off
-          </span>
-          <span class="mt-1 block font-semibold text-ink">{{ resumeRoute.meta?.label }}</span>
-        </span>
-        <span
-          aria-hidden="true"
-          class="text-xl text-accent transition-transform group-hover:translate-x-1"
-          >&rarr;</span
-        >
-      </RouterLink>
-    </section>
-
-    <!-- Category grid. Hairline borders and a flat surface rather than lifting
-         shadows: eleven cards that all hover-lift is eleven things asking for
-         attention at once.
-         Bordered cards rather than a single gapless table, because the category
-         count is not a multiple of the column count — a table leaves a hole at
-         the end of the last row that reads as a broken cell. -->
-    <section>
-      <h3 class="mb-4 text-2xs font-semibold uppercase text-ink-faint">Categories</h3>
+    <!-- Hairline borders and a flat surface rather than lifting shadows: eleven
+         cards that all hover-lift is eleven things asking for attention at once. -->
+    <section v-for="group in groups" :key="group.name">
+      <h2 class="mb-3 font-display text-xl font-bold text-ink">{{ group.name }}</h2>
       <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <li v-for="route in navRoutes" :key="route.path">
+        <li v-for="route in group.routes" :key="route.path">
           <RouterLink
             :to="route.path"
-            class="flex h-full flex-col rounded-xl border border-line bg-surface p-5 transition-colors hover:border-accent/50 hover:bg-surface-alt"
+            class="flex h-full items-start justify-between gap-4 rounded-xl border border-line bg-surface p-5 transition-colors hover:border-accent/50 hover:bg-surface-alt"
           >
-            <span class="flex items-baseline justify-between gap-2">
-              <span class="font-display font-bold text-ink">{{ route.meta?.label }}</span>
-              <span
-                v-if="route.meta?.count"
-                class="nums shrink-0 font-mono text-2xs text-ink-faint"
-              >
-                {{ route.meta.count }}
+            <span class="min-w-0">
+              <span class="flex items-baseline gap-2">
+                <span class="font-display text-lg font-bold text-ink">{{ route.meta?.label }}</span>
+                <span v-if="route.meta?.count" class="nums text-xs text-ink-faint">
+                  {{ route.meta.count }}
+                </span>
               </span>
+              <span class="mt-1 block text-sm text-ink-muted">{{ route.meta?.pitch }}</span>
             </span>
-            <span class="mt-2 text-sm text-ink-muted">{{ route.meta?.pitch }}</span>
+            <CategoryGlyph :name="String(route.name)" class="mt-1 shrink-0" />
           </RouterLink>
         </li>
       </ul>

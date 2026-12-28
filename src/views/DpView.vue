@@ -4,12 +4,12 @@ import { useDp } from '@/composables/useDp';
 import { useIsEmbed } from '@/composables/useIsEmbed';
 import { algorithms, fmt } from '@/algorithms/dp';
 import type { DpCell, DpDep } from '@/algorithms/dp';
+import AvWorkbench from '@/components/ui/AvWorkbench.vue';
+import TransportBar from '@/components/TransportBar.vue';
 import type { InspectorRow } from '@/components/ui/AvStepInspector.vue';
 import AvAlgorithmSelector from '@/components/ui/AvAlgorithmSelector.vue';
 import AvStepInspector from '@/components/ui/AvStepInspector.vue';
 import CodePanel from '@/components/CodePanel.vue';
-import PlaybackScrubber from '@/components/PlaybackScrubber.vue';
-import DpControls from '@/components/dp/DpControls.vue';
 import DpGuide from '@/components/dp/DpGuide.vue';
 import DpInputPanel from '@/components/dp/DpInputPanel.vue';
 import DpStats from '@/components/dp/DpStats.vue';
@@ -64,50 +64,27 @@ const headline = computed(() => {
 </script>
 
 <template>
-  <div class="grid gap-4 lg:grid-cols-[minmax(0,360px)_1fr]">
-    <!-- Left column -->
-    <div class="flex flex-col gap-4">
-      <AvAlgorithmSelector
-        v-model="dp.algoKey.value"
-        :algorithms="algorithms"
-        :columns="2"
-        :disabled="!dp.canEdit.value"
+  <AvWorkbench>
+    <template #stage>
+      <DpTable
+        :table="dp.table.value"
+        :axes="dp.axes.value"
+        :recurrence="dp.recurrence.value"
+        :cursor="dp.view.cursor"
+        :deps="dp.view.deps"
+        :chosen="dp.view.chosen"
+        :path="dp.view.path"
+        :hover-cell="dp.hoverCell.value"
+        :hover-deps="dp.hoverDeps.value"
+        @hover-cell="dp.setHoverCell($event)"
       />
-      <DpGuide v-if="!isEmbed" />
-      <DpInputPanel
-        :algo-key="dp.algoKey.value"
-        :input="dp.input.value"
-        :can-edit="dp.canEdit.value"
-        @update:input="dp.setInput($event)"
-        @shuffle="dp.randomizeSeed()"
-      />
-      <DpControls
-        v-model:speed="dp.speed.value"
-        :status="dp.status.value"
-        :can-edit="dp.canEdit.value"
-        :is-running="dp.isRunning.value"
-        :is-paused="dp.isPaused.value"
-        :can-run="dp.canRun.value"
-        @run="dp.run()"
-        @pause="dp.pause()"
-        @reset="dp.reset()"
-        @step="dp.stepForward()"
-      />
-      <PlaybackScrubber
-        :cursor="dp.cursor.value"
-        :buffered-count="dp.bufferedCount.value"
-        :fully-buffered="dp.fullyBuffered.value"
-        :can-step-back="dp.canStepBack.value"
-        :can-step-forward="dp.canStepForward.value"
-        @seek="dp.seek($event)"
-        @step-back="dp.stepBack()"
-        @step-forward="dp.stepForward()"
-        @skip-to-end="dp.skipToEnd()"
-      />
-    </div>
+    </template>
 
-    <!-- Right column -->
-    <div class="flex flex-col gap-4">
+    <template #transport>
+      <TransportBar v-model:speed="dp.speed.value" :player="dp" :blocked="!dp.canRun.value" />
+    </template>
+
+    <template #readout>
       <DpStats
         :cells-filled="dp.stats.value.cellsFilled"
         :fillable="dp.stats.value.fillable"
@@ -121,27 +98,32 @@ const headline = computed(() => {
         :result="dp.view.result"
         :truncated="dp.truncated.value"
       />
+    </template>
 
-      <DpTable
-        :table="dp.table.value"
-        :axes="dp.axes.value"
-        :recurrence="dp.recurrence.value"
-        :cursor="dp.view.cursor"
-        :deps="dp.view.deps"
-        :chosen="dp.view.chosen"
-        :path="dp.view.path"
-        :hover-cell="dp.hoverCell.value"
-        :hover-deps="dp.hoverDeps.value"
-        @hover-cell="dp.setHoverCell($event)"
+    <template #setup>
+      <AvAlgorithmSelector
+        v-model="dp.algoKey.value"
+        :algorithms="algorithms"
+        :columns="2"
+        :disabled="!dp.canEdit.value"
       />
+      <DpInputPanel
+        :algo-key="dp.algoKey.value"
+        :input="dp.input.value"
+        :can-edit="dp.canEdit.value"
+        @update:input="dp.setInput($event)"
+        @shuffle="dp.randomizeSeed()"
+      />
+      <DpGuide v-if="!isEmbed" />
+    </template>
 
+    <template #details>
       <AvStepInspector
         :headline="headline"
         :formula="dp.view.explain"
         :rows="inspectorRows"
         empty="Run a step to see how a cell was computed."
       />
-
       <CodePanel
         :lines="dp.pseudocodeLines.value"
         :source="dp.sourceCode.value.text"
@@ -149,6 +131,6 @@ const headline = computed(() => {
         :active-line="dp.activeLine.value"
         :active-source-lines="dp.activeSourceLines.value"
       />
-    </div>
-  </div>
+    </template>
+  </AvWorkbench>
 </template>

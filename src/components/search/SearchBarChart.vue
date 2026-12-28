@@ -64,7 +64,7 @@ function heightPercent(value: number) {
 </script>
 
 <template>
-  <AvPanel class="flex h-full flex-col">
+  <AvPanel>
     <div class="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2">
       <h2 class="text-xs font-semibold uppercase tracking-wider text-ink-faint">Visualization</h2>
       <AvLegend :items="LEGEND" />
@@ -72,7 +72,7 @@ function heightPercent(value: number) {
 
     <!-- Bars -->
     <div
-      class="flex min-h-[280px] flex-1 items-end gap-[2px] rounded-xl bg-surface-alt p-3 sm:gap-1"
+      class="av-stage flex items-end gap-[2px] rounded-xl bg-surface-alt p-3 sm:gap-1"
     >
       <div
         v-for="(value, index) in array"

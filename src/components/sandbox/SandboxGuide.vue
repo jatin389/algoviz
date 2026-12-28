@@ -26,6 +26,7 @@ const fields: { name: string; type: string; note: string }[] = [
 
 <template>
   <AvExplainer
+    remember-as="sandbox"
     title="How this works"
     summary="Write a generator, yield a snapshot per frame. Read this first — the shape is strict."
     start-open

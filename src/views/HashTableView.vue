@@ -16,6 +16,8 @@ import { computed, ref, watch } from 'vue';
 import { useHashTable } from '@/composables/useHashTable';
 import { useIsEmbed } from '@/composables/useIsEmbed';
 import { algorithms } from '@/algorithms/hashtable';
+import AvWorkbench from '@/components/ui/AvWorkbench.vue';
+import TransportBar from '@/components/TransportBar.vue';
 import type { InspectorRow, InspectorTone } from '@/components/ui/AvStepInspector.vue';
 import type { HashPhase } from '@/types';
 import AvAlgorithmSelector from '@/components/ui/AvAlgorithmSelector.vue';
@@ -25,7 +27,6 @@ import HashControls from '@/components/hashtable/HashControls.vue';
 import HashOpBuilder from '@/components/hashtable/HashOpBuilder.vue';
 import HashStats from '@/components/hashtable/HashStats.vue';
 import BucketArray from '@/components/hashtable/BucketArray.vue';
-import PlaybackScrubber from '@/components/PlaybackScrubber.vue';
 import CodePanel from '@/components/CodePanel.vue';
 
 const hashTable = useHashTable();
@@ -121,35 +122,53 @@ const stepRows = computed<InspectorRow[]>(() => {
 </script>
 
 <template>
-  <div class="grid gap-4 lg:grid-cols-[minmax(0,360px)_1fr]">
-    <!-- Left column -->
-    <div class="flex flex-col gap-4">
+  <AvWorkbench>
+    <template #stage>
+      <BucketArray
+        :buckets="hashTable.buckets.value"
+        :home-index="hashTable.view.homeIndex"
+        :probe-index="hashTable.view.probeIndex"
+        :probe-seq="hashTable.view.probeSeq"
+        :phase="hashTable.view.phase"
+        :active-key="hashTable.view.key"
+        :chaining="chaining"
+      />
+    </template>
+
+    <template #transport>
+      <TransportBar v-model:speed="hashTable.speed.value" :player="hashTable" />
+    </template>
+
+    <template #readout>
+      <HashStats
+        :size="hashTable.view.size"
+        :capacity="hashTable.view.capacity"
+        :load-factor="hashTable.view.loadFactor"
+        :threshold="hashTable.activeThreshold.value"
+        :probes="hashTable.stats.probes"
+        :collisions="hashTable.stats.collisions"
+        :resizes="hashTable.stats.resizes"
+        :avg-probes="hashTable.avgProbes.value"
+      />
+    </template>
+
+    <template #setup>
       <AvAlgorithmSelector
         v-model="hashTable.strategyKey.value"
         :algorithms="algorithms"
         :columns="2"
         :disabled="!hashTable.canEdit.value"
       />
-      <HashGuide v-if="!isEmbed" />
       <HashControls
         :capacity="hashTable.capacity.value"
         :effective-capacity="hashTable.startCapacity.value"
         :threshold="hashTable.threshold.value"
         :active-threshold="hashTable.activeThreshold.value"
         :hash-fn-key="hashTable.hashFnKey.value"
-        :speed="hashTable.speed.value"
-        :status="hashTable.status.value"
         :can-edit="hashTable.canEdit.value"
-        :is-running="hashTable.isRunning.value"
-        :is-paused="hashTable.isPaused.value"
         @update:capacity="hashTable.capacity.value = $event"
         @update:threshold="hashTable.threshold.value = $event"
         @update:hash-fn-key="hashTable.hashFnKey.value = $event"
-        @update:speed="hashTable.speed.value = $event"
-        @run="hashTable.run()"
-        @pause="hashTable.pause()"
-        @reset="hashTable.reset()"
-        @step="hashTable.stepForward()"
       />
       <HashOpBuilder
         :script="hashTable.script.value"
@@ -164,41 +183,10 @@ const stepRows = computed<InspectorRow[]>(() => {
         @update:seed="hashTable.seed.value = $event"
         @randomize-seed="hashTable.randomizeSeed()"
       />
-      <PlaybackScrubber
-        :cursor="hashTable.cursor.value"
-        :buffered-count="hashTable.bufferedCount.value"
-        :fully-buffered="hashTable.fullyBuffered.value"
-        :can-step-back="hashTable.canStepBack.value"
-        :can-step-forward="hashTable.canStepForward.value"
-        @seek="hashTable.seek($event)"
-        @step-back="hashTable.stepBack()"
-        @step-forward="hashTable.stepForward()"
-        @skip-to-end="hashTable.skipToEnd()"
-      />
-    </div>
+      <HashGuide v-if="!isEmbed" />
+    </template>
 
-    <!-- Right column -->
-    <div class="flex flex-col gap-4">
-      <HashStats
-        :size="hashTable.view.size"
-        :capacity="hashTable.view.capacity"
-        :load-factor="hashTable.view.loadFactor"
-        :threshold="hashTable.activeThreshold.value"
-        :probes="hashTable.stats.probes"
-        :collisions="hashTable.stats.collisions"
-        :resizes="hashTable.stats.resizes"
-        :avg-probes="hashTable.avgProbes.value"
-      />
-      <BucketArray
-        class="flex-1"
-        :buckets="hashTable.buckets.value"
-        :home-index="hashTable.view.homeIndex"
-        :probe-index="hashTable.view.probeIndex"
-        :probe-seq="hashTable.view.probeSeq"
-        :phase="hashTable.view.phase"
-        :active-key="hashTable.view.key"
-        :chaining="chaining"
-      />
+    <template #details>
       <AvStepInspector
         title="Why this step"
         :headline="stepHeadline"
@@ -212,6 +200,6 @@ const stepRows = computed<InspectorRow[]>(() => {
         :source-file="hashTable.sourceCode.value.file"
         :active-source-lines="hashTable.activeSourceLines.value"
       />
-    </div>
-  </div>
+    </template>
+  </AvWorkbench>
 </template>

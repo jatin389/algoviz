@@ -1,11 +1,8 @@
 <script setup lang="ts">
-// Controls panel: node count, seed (with randomize), speed, and the standard
-// playback buttons. Pure presentational component — all state lives in
-// useMst and is passed down via props / v-model, actions bubble up as
-// events. Shape deliberately mirrors SearchControls.vue: the same sliders +
-// status/canEdit/isRunning/isPaused prop set and the same Run/Pause/Reset/
-// generate button grid, with the search-specific target field swapped for
-// the two inputs this category actually needs — node count and seed.
+// This category's own settings: node count and seed (with randomize). Playback
+// lives in TransportBar, under the picture. Pure presentational component —
+// all state lives in useMst and is passed down via props, actions bubble up
+// as events.
 //
 // Node count and seed are BOTH dataset-shaping inputs, unlike SearchControls
 // where only size is. Kruskal and Prim need a graph; the standalone DSU mode
@@ -22,32 +19,23 @@
 // field, styled the same way ConcurrencyControls.vue does its own, is the
 // smaller and more honest shape.
 
-import type { AlgoStatus } from '@/types';
 import { MST_NODE_MIN, MST_NODE_MAX } from '@/composables/useMst';
 import AvPanel from '@/components/ui/AvPanel.vue';
 import AvButton from '@/components/ui/AvButton.vue';
+import AvIcon from '@/components/ui/AvIcon.vue';
 import AvSlider from '@/components/ui/AvSlider.vue';
 import AvTextField from '@/components/ui/AvTextField.vue';
 
 defineProps<{
   nodeCount: number;
   seed: number;
-  speed: number;
-  status: AlgoStatus;
   canEdit: boolean;
-  isRunning: boolean;
-  isPaused: boolean;
 }>();
 
 const emit = defineEmits<{
   'update:nodeCount': [value: number];
-  'update:speed': [value: number];
   'update:seed': [value: number];
   randomize: [];
-  generate: [];
-  run: [];
-  pause: [];
-  reset: [];
 }>();
 
 // Seed is typed as text (so a partial keystroke doesn't get clobbered) but
@@ -62,7 +50,7 @@ function onSeedInput(value: string) {
 </script>
 
 <template>
-  <AvPanel title="Controls">
+  <AvPanel title="Options">
     <div class="space-y-4">
       <AvSlider
         label="Node count"
@@ -71,15 +59,6 @@ function onSeedInput(value: string) {
         :max="MST_NODE_MAX"
         :disabled="!canEdit"
         @update:model-value="emit('update:nodeCount', $event)"
-      />
-
-      <AvSlider
-        label="Speed"
-        :model-value="speed"
-        :min="1"
-        :max="100"
-        suffix="%"
-        @update:model-value="emit('update:speed', $event)"
       />
 
       <AvTextField
@@ -91,76 +70,15 @@ function onSeedInput(value: string) {
       />
     </div>
 
-    <!-- Playback buttons -->
-    <div class="mt-5 grid grid-cols-2 gap-2">
-      <!-- Run / Resume -->
-      <AvButton v-if="!isRunning" variant="primary" class="col-span-2" @click="emit('run')">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 24 24"
-          fill="currentColor"
-          class="h-4 w-4"
-        >
-          <path d="M8 5v14l11-7z" />
-        </svg>
-        {{ isPaused ? 'Resume' : 'Run' }}
-      </AvButton>
-
-      <!-- Pause -->
-      <AvButton v-else variant="warning" class="col-span-2" @click="emit('pause')">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 24 24"
-          fill="currentColor"
-          class="h-4 w-4"
-        >
-          <path d="M6 4h4v16H6zM14 4h4v16h-4z" />
-        </svg>
-        Pause
-      </AvButton>
-
-      <!-- Reset -->
-      <AvButton variant="neutral" @click="emit('reset')">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          class="h-4 w-4"
-        >
-          <path d="M3 12a9 9 0 1 0 9-9 9 9 0 0 0-6.36 2.64L3 8" />
-          <path d="M3 3v5h5" />
-        </svg>
-        Reset
-      </AvButton>
-
-      <!-- Generate: new graph and/or a fresh forest, same seeded rebuild
-           useMst.generate() always performs regardless of mode. -->
-      <AvButton variant="neutral" :disabled="!canEdit" @click="emit('generate')">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          class="h-4 w-4"
-        >
-          <path d="M21 2v6h-6M3 12a9 9 0 0 1 15-6.7L21 8M3 22v-6h6M21 12a9 9 0 0 1-15 6.7L3 16" />
-        </svg>
-        New Graph
-      </AvButton>
-    </div>
-
-    <div class="mt-3 grid grid-cols-1 gap-2">
-      <AvButton variant="quiet" :disabled="!canEdit" @click="emit('randomize')">
-        New seed
-      </AvButton>
-    </div>
+    <AvButton
+      variant="neutral"
+      class="mt-4 w-full"
+      :disabled="!canEdit"
+      @click="emit('randomize')"
+    >
+      <AvIcon name="shuffle" />
+      Shuffle
+    </AvButton>
 
     <p class="mt-3 text-center text-xs text-ink-faint">
       Node count, seed &amp; algorithm lock while a run is in progress.

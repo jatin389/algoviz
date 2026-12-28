@@ -95,16 +95,16 @@ function onNodeClick(id: NodeId) {
 </script>
 
 <template>
-  <AvPanel class="flex h-full flex-col">
+  <AvPanel>
     <div class="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2">
       <h2 class="text-xs font-semibold uppercase tracking-wider text-ink-faint">{{ title }}</h2>
       <AvLegend :items="legend" />
     </div>
 
     <div
-      class="flex min-h-[320px] flex-1 items-center justify-center rounded-xl bg-surface-alt p-3"
+      class="av-stage flex items-center justify-center rounded-xl bg-surface-alt p-3"
     >
-      <svg viewBox="0 0 400 400" class="h-full max-h-[480px] w-full max-w-[480px]">
+      <svg viewBox="0 0 400 400" class="h-full w-full">
         <line
           v-for="edge in edges"
           :key="edge.id"

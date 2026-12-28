@@ -10,6 +10,7 @@ import AvExplainer from '@/components/ui/AvExplainer.vue';
 
 <template>
   <AvExplainer
+    remember-as="concurrency"
     title="How to read this"
     summary="Same code, different orderings. Some orderings are buggy — this finds which."
     start-open

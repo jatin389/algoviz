@@ -13,6 +13,7 @@ import AvExplainer from '@/components/ui/AvExplainer.vue';
 
 <template>
   <AvExplainer
+    remember-as="dp"
     title="How to read this"
     summary="Every cell is a smaller version of the same question, answered once and reused."
     start-open

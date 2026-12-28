@@ -69,25 +69,3 @@ const showBrand = computed(() => route.query.brand !== '0');
     <EmbedBrand v-if="showBrand" :category="category" :query="route.query" />
   </div>
 </template>
-
-<style scoped>
-/*
- * Put the visualization first while the layout is stacked.
- *
- * Every category view is a `grid` whose two children are the control column and
- * the visualization, side by side from `lg` up and stacked below it. In the full
- * app stacking is harmless — you scroll. In an iframe the height is fixed by the
- * embedder, and a typical post is narrower than `lg` (1024px), so the reader
- * would get a panel of sliders with the algorithm entirely below the fold. That
- * is the one thing an embed exists not to do.
- *
- * This leans on the shape the nine embeddable views share, so it lives here
- * rather than in nine templates. Ordering only, no restyling: controls are still
- * there, just under the thing they control.
- */
-@media (max-width: 1023px) {
-  .embed-shell > :deep(.grid) > :last-child {
-    order: -1;
-  }
-}
-</style>

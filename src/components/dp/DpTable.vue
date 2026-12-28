@@ -341,7 +341,7 @@ function onEnter(row: number, col: number) {
 </script>
 
 <template>
-  <AvPanel class="flex h-full flex-col">
+  <AvPanel>
     <div class="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2">
       <h2 class="text-xs font-semibold uppercase tracking-wider text-ink-faint">{{ title }}</h2>
       <code
@@ -359,7 +359,7 @@ function onEnter(row: number, col: number) {
       legible table you scroll beats an illegible one you don't.
     -->
     <div
-      class="max-h-[60vh] flex-1 overflow-auto rounded-xl bg-surface-alt p-3"
+      class="max-h-[max(18rem,50vh)] overflow-auto rounded-xl bg-surface-alt p-3"
       @pointerleave="emit('hover-cell', null)"
     >
       <svg

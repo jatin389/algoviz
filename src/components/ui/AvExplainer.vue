@@ -8,16 +8,51 @@
 //
 // `startOpen` exists because the right default differs per feature — a view
 // nobody can use without reading the contract should open itself, while a
-// mostly self-evident one should stay out of the way.
+// mostly self-evident one should stay out of the way. It applies once: whatever
+// the reader does next is remembered under `rememberAs`, because a guide you
+// have closed should not reopen on every visit. On a phone it always starts
+// closed, where an open guide is several screens of prose above the settings.
 
-withDefaults(defineProps<{ title: string; summary?: string; startOpen?: boolean }>(), {
-  summary: '',
-  startOpen: false,
-});
+import { onMounted, ref } from 'vue';
+
+const props = withDefaults(
+  defineProps<{ title: string; rememberAs: string; summary?: string; startOpen?: boolean }>(),
+  { summary: '', startOpen: false },
+);
+
+const storageKey = `algoviz-guide-${props.rememberAs}`;
+
+function initiallyOpen(): boolean {
+  try {
+    const stored = localStorage.getItem(storageKey);
+    if (stored !== null) return stored === 'open';
+  } catch {
+    // Storage unavailable: fall through to the default.
+  }
+  const roomy = globalThis.matchMedia?.('(min-width: 1024px)').matches ?? true;
+  return props.startOpen && roomy;
+}
+
+const details = ref<HTMLDetailsElement | null>(null);
+const open = initiallyOpen();
+
+// `toggle` also fires for the initial `open` attribute, so listening starts a
+// task later: only the reader's own choice is worth remembering.
+let listening = false;
+onMounted(() => setTimeout(() => (listening = true)));
+
+function remember() {
+  if (!listening || !details.value) return;
+  try {
+    localStorage.setItem(storageKey, details.value.open ? 'open' : 'closed');
+  } catch {
+    // Nothing to do: the guide still opens and closes, it just forgets.
+  }
+}
 </script>
 
 <template>
-  <details class="av-card group p-4 sm:p-5" :open="startOpen">
+  <details ref="details" class="av-card group p-4 sm:p-5" :open="open" @toggle="remember">
     <summary
       class="flex cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden"
     >

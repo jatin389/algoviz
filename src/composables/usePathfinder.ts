@@ -167,6 +167,13 @@ export function usePathfinder() {
     player.reset();
   }
 
+  /** A different maze. `randomizeWalls()` alone redraws the one the seed already describes. */
+  function shuffleWalls() {
+    if (!player.canEdit.value) return;
+    seed.value = randomSeed();
+    randomizeWalls();
+  }
+
   return {
     // dimensions
     rows: ROWS,
@@ -205,6 +212,7 @@ export function usePathfinder() {
     placeStart,
     placeEnd,
     randomizeWalls,
+    shuffleWalls,
     run: player.run,
     pause: player.pause,
     reset: player.reset,

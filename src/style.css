@@ -639,6 +639,32 @@
     @apply rounded-2xl border border-line bg-surface shadow-sm;
   }
 
+  /* The category row. Its scrollbar sat on top of the active tab's underline;
+     the faded edge is what says there is more to the side. */
+  .av-tabs {
+    scrollbar-width: none;
+    mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+  }
+  .av-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  @media (min-width: 1024px) {
+    .av-tabs {
+      mask-image: none;
+    }
+  }
+
+  /* The box a category draws into. Tall enough to read, and always short enough
+     that the transport bar under it is on the same screen. */
+  .av-stage {
+    height: clamp(260px, 46vh, 520px);
+  }
+  @media (max-width: 639px) {
+    .av-stage-compact {
+      height: 180px;
+    }
+  }
+
   /* A data mark — bar, cell, node. Colour themes leave the pattern and stroke
      channels off, so this is just a fill; Monochrome, Terminal, Paper and
      forced-colors switch them on and the SAME markup starts carrying state as

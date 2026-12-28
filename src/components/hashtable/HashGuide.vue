@@ -11,6 +11,7 @@ import AvExplainer from '@/components/ui/AvExplainer.vue';
 
 <template>
   <AvExplainer
+    remember-as="hashing"
     title="How to read this"
     summary="A hash sends every key to one bucket. The interesting part is what happens when two land on the same one."
     start-open

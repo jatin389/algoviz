@@ -1,15 +1,17 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
 import { useSorter } from '@/composables/useSorter';
+import { usePairedPlayback } from '@/composables/usePairedPlayback';
 import { useAudioCues } from '@/composables/useAudioCues';
 import { algorithms } from '@/algorithms';
 import { parseArrayInput } from '@/utils/parseArray';
 import { decodeKey } from '@/utils/urlCodec';
 import { useUrlState } from '@/composables/useUrlState';
 import { pseudocode } from '@/algorithms/pseudocode';
+import AvWorkbench from '@/components/ui/AvWorkbench.vue';
 import AvAlgorithmSelector from '@/components/ui/AvAlgorithmSelector.vue';
 import ControlsPanel from '../components/ControlsPanel.vue';
-import PlaybackScrubber from '../components/PlaybackScrubber.vue';
+import TransportBar from '@/components/TransportBar.vue';
 import CodePanel from '../components/CodePanel.vue';
 import DatasetPanel from '../components/DatasetPanel.vue';
 import SortStage from '@/components/sorting/SortStage.vue';
@@ -68,15 +70,11 @@ watch(compare, (on) => {
   if (!on) rival.reset();
 });
 
-/**
- * The two players tick independently. They deliberately do NOT stay in
- * step-for-step lockstep: different algorithms emit different numbers of steps
- * for the same array, and watching one finish first is the entire point.
- */
-function runBoth() {
-  sorter.run();
-  rival.run();
-}
+// One transport for however many sorters are on screen. The two tick
+// independently and deliberately do NOT stay in step-for-step lockstep:
+// different algorithms take different numbers of steps for the same array, and
+// watching one finish first is the entire point.
+const playback = usePairedPlayback(sorter, rival, compare);
 
 // Parsing lives here rather than in DatasetPanel, so that component stays a
 // dumb renderer like every other one in this repo.
@@ -108,9 +106,79 @@ watch(sorter.algoKey, () => {
 </script>
 
 <template>
-  <div class="grid gap-4 lg:grid-cols-[minmax(0,340px)_1fr]">
-    <!-- Left column -->
-    <div class="flex flex-col gap-4">
+  <AvWorkbench>
+    <!-- In compare mode the stage splits into two independent columns, each a
+         full chart and stats stack, so the race reads top to bottom. -->
+    <template #stage>
+      <div v-if="compare" class="grid gap-4 sm:grid-cols-2">
+        <div class="flex min-w-0 flex-col gap-4">
+          <SortStage
+            compact
+            :title="sorter.currentAlgo.value.name"
+            :array="sorter.array.value"
+            :comparing="sorter.highlights.comparing"
+            :swapping="sorter.highlights.swapping"
+            :sorted="sorter.highlights.sorted"
+            :max-value="sorter.maxValue.value"
+            :skin="skin"
+          />
+          <StatsDisplay
+            compact
+            :comparisons="sorter.stats.comparisons"
+            :swaps="sorter.stats.swaps"
+            :steps="sorter.stepCount.value"
+            :elapsed-ms="sorter.elapsedMs.value"
+            :status="sorter.status.value"
+          />
+        </div>
+        <div class="flex min-w-0 flex-col gap-4">
+          <SortStage
+            compact
+            :title="rival.currentAlgo.value.name"
+            :array="rival.array.value"
+            :comparing="rival.highlights.comparing"
+            :swapping="rival.highlights.swapping"
+            :sorted="rival.highlights.sorted"
+            :max-value="rival.maxValue.value"
+            :skin="skin"
+          />
+          <StatsDisplay
+            compact
+            :comparisons="rival.stats.comparisons"
+            :swaps="rival.stats.swaps"
+            :steps="rival.stepCount.value"
+            :elapsed-ms="rival.elapsedMs.value"
+            :status="rival.status.value"
+          />
+        </div>
+      </div>
+      <SortStage
+        v-else
+        :title="sorter.currentAlgo.value.name"
+        :array="sorter.array.value"
+        :comparing="sorter.highlights.comparing"
+        :swapping="sorter.highlights.swapping"
+        :sorted="sorter.highlights.sorted"
+        :max-value="sorter.maxValue.value"
+        :skin="skin"
+      />
+    </template>
+
+    <template #transport>
+      <TransportBar v-model:speed="sorter.speed.value" :player="playback" />
+    </template>
+
+    <template v-if="!compare" #readout>
+      <StatsDisplay
+        :comparisons="sorter.stats.comparisons"
+        :swaps="sorter.stats.swaps"
+        :steps="sorter.stepCount.value"
+        :elapsed-ms="sorter.elapsedMs.value"
+        :status="sorter.status.value"
+      />
+    </template>
+
+    <template #setup>
       <AvAlgorithmSelector
         v-model="sorter.algoKey.value"
         :algorithms="algorithms"
@@ -125,32 +193,17 @@ watch(sorter.algoKey, () => {
         :columns="3"
         :disabled="!sorter.canEdit.value"
       />
-      <SkinPicker v-model="skin" :count="sorter.array.value.length" />
       <!-- @update:sound calls audio.toggle() rather than binding v-model:sound,
            so the click handler that satisfies the autoplay unlock stays an
            explicit call site instead of hiding behind two-way binding sugar. -->
       <ControlsPanel
         v-model:size="sorter.size.value"
-        v-model:speed="sorter.speed.value"
         v-model:compare="compare"
-        :status="sorter.status.value"
         :can-edit="sorter.canEdit.value"
-        :is-running="sorter.isRunning.value"
-        :is-paused="sorter.isPaused.value"
         :sound="audio.enabled.value"
         :volume="audio.volume.value"
         :has-sound-cues="sorter.hasSoundCues.value"
-        @generate="sorter.generate()"
-        @run="sorter.run()"
-        @run-both="runBoth()"
-        @pause="
-          sorter.pause();
-          rival.pause();
-        "
-        @reset="
-          sorter.reset();
-          rival.reset();
-        "
+        @generate="sorter.randomizeSeed()"
         @update:sound="audio.toggle()"
         @update:volume="audio.setVolume($event)"
       />
@@ -163,17 +216,10 @@ watch(sorter.algoKey, () => {
         @apply="applyCustomArray()"
         @randomize="sorter.randomizeSeed()"
       />
-      <PlaybackScrubber
-        :cursor="sorter.cursor.value"
-        :buffered-count="sorter.bufferedCount.value"
-        :fully-buffered="sorter.fullyBuffered.value"
-        :can-step-back="sorter.canStepBack.value"
-        :can-step-forward="sorter.canStepForward.value"
-        @seek="sorter.seek($event)"
-        @step-back="sorter.stepBack()"
-        @step-forward="sorter.stepForward()"
-        @skip-to-end="sorter.skipToEnd()"
-      />
+      <SkinPicker v-model="skin" :count="sorter.array.value.length" />
+    </template>
+
+    <template #details>
       <CodePanel
         :lines="pseudocode[sorter.algoKey.value] ?? []"
         :active-line="sorter.activeLine.value"
@@ -181,70 +227,6 @@ watch(sorter.algoKey, () => {
         :source-file="sorter.sourceCode.value.file"
         :active-source-lines="sorter.activeSourceLines.value"
       />
-    </div>
-
-    <!-- Right column. In compare mode it splits into two independent columns,
-         each a full stats + chart stack, so the race reads top to bottom. -->
-    <div v-if="compare" class="grid gap-4 lg:grid-cols-2">
-      <div class="flex flex-col gap-4">
-        <StatsDisplay
-          :comparisons="sorter.stats.comparisons"
-          :swaps="sorter.stats.swaps"
-          :steps="sorter.stepCount.value"
-          :elapsed-ms="sorter.elapsedMs.value"
-          :status="sorter.status.value"
-        />
-        <SortStage
-          class="flex-1"
-          :title="sorter.currentAlgo.value.name"
-          :array="sorter.array.value"
-          :comparing="sorter.highlights.comparing"
-          :swapping="sorter.highlights.swapping"
-          :sorted="sorter.highlights.sorted"
-          :max-value="sorter.maxValue.value"
-          :skin="skin"
-        />
-      </div>
-      <div class="flex flex-col gap-4">
-        <StatsDisplay
-          :comparisons="rival.stats.comparisons"
-          :swaps="rival.stats.swaps"
-          :steps="rival.stepCount.value"
-          :elapsed-ms="rival.elapsedMs.value"
-          :status="rival.status.value"
-        />
-        <!-- The legend is identical for both charts, so it renders once. -->
-        <SortStage
-          class="flex-1"
-          :title="rival.currentAlgo.value.name"
-          :show-legend="false"
-          :array="rival.array.value"
-          :comparing="rival.highlights.comparing"
-          :swapping="rival.highlights.swapping"
-          :sorted="rival.highlights.sorted"
-          :max-value="rival.maxValue.value"
-          :skin="skin"
-        />
-      </div>
-    </div>
-
-    <div v-else class="flex flex-col gap-4">
-      <StatsDisplay
-        :comparisons="sorter.stats.comparisons"
-        :swaps="sorter.stats.swaps"
-        :steps="sorter.stepCount.value"
-        :elapsed-ms="sorter.elapsedMs.value"
-        :status="sorter.status.value"
-      />
-      <SortStage
-        class="flex-1"
-        :array="sorter.array.value"
-        :comparing="sorter.highlights.comparing"
-        :swapping="sorter.highlights.swapping"
-        :sorted="sorter.highlights.sorted"
-        :max-value="sorter.maxValue.value"
-        :skin="skin"
-      />
-    </div>
-  </div>
+    </template>
+  </AvWorkbench>
 </template>

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import type { AlgoStatus } from '@/types';
 import AvPanel from '@/components/ui/AvPanel.vue';
 import AvButton from '@/components/ui/AvButton.vue';
 import AvSlider from '@/components/ui/AvSlider.vue';
@@ -7,24 +6,16 @@ import AvTextField from '@/components/ui/AvTextField.vue';
 import { SANDBOX_SIZE_MIN, SANDBOX_SIZE_MAX } from '@/sandbox/contract';
 
 defineProps<{
-  status: AlgoStatus;
   executing: boolean;
   canEdit: boolean;
-  isRunning: boolean;
-  isPaused: boolean;
-  hasTape: boolean;
   seed: number;
 }>();
 
 const size = defineModel<number>('size', { required: true });
-const speed = defineModel<number>('speed', { required: true });
 
 const emit = defineEmits<{
   execute: [];
   cancel: [];
-  run: [];
-  pause: [];
-  reset: [];
   randomize: [];
   'reset-source': [];
   'update:seed': [value: number];
@@ -54,21 +45,6 @@ function onSeedInput(value: string) {
         <AvButton v-if="executing" variant="danger" class="col-span-2" @click="emit('cancel')">
           Stop
         </AvButton>
-
-        <template v-else>
-          <AvButton
-            v-if="isRunning"
-            variant="warning"
-            :disabled="!hasTape"
-            @click="emit('pause')"
-          >
-            ❚❚ Pause
-          </AvButton>
-          <AvButton v-else variant="neutral" :disabled="!hasTape" @click="emit('run')">
-            {{ isPaused ? '▶ Resume' : '▶ Replay' }}
-          </AvButton>
-          <AvButton variant="neutral" :disabled="!hasTape" @click="emit('reset')">Reset</AvButton>
-        </template>
       </div>
 
       <AvSlider
@@ -78,7 +54,6 @@ function onSeedInput(value: string) {
         :max="SANDBOX_SIZE_MAX"
         :disabled="!canEdit || executing"
       />
-      <AvSlider v-model="speed" label="Speed" :min="1" :max="100" suffix="%" />
 
       <AvTextField
         label="Seed"

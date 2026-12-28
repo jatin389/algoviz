@@ -11,6 +11,7 @@ import AvExplainer from '@/components/ui/AvExplainer.vue';
 
 <template>
   <AvExplainer
+    remember-as="mst"
     title="How to read this"
     summary="A disjoint set answers one question fast: are these two nodes already connected?"
     start-open
