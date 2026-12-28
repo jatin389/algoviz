@@ -143,10 +143,9 @@
     --av-tone-rejected: 128 92 112;
     --av-tone-rejected-soft: 53 25 41;
     --av-tone-rejected-ink: 217 176 198;
-    /* `blocked` is a wall: it reads as solid because it is DARKER than the
-       grid it sits in, so it cannot also clear 3:1 against it. Its non-text
-       contrast comes from the stroke every blocked mark carries. */
-    --av-tone-blocked: 4 7 13;
+    /* `blocked` is a wall. On a floor this dark a darker wall disappears, so
+       here it is a lighter grey block, 3:1 or better against the floor. */
+    --av-tone-blocked: 94 104 126;
     --av-tone-blocked-soft: 16 21 32;
     --av-tone-blocked-ink: 148 163 190;
   }
@@ -261,10 +260,9 @@
     --av-tone-rejected: 134 88 114;
     --av-tone-rejected-soft: 64 25 49;
     --av-tone-rejected-ink: 234 182 210;
-    /* `blocked` is a wall: it reads as solid because it is DARKER than the
-       grid it sits in, so it cannot also clear 3:1 against it. Its non-text
-       contrast comes from the stroke every blocked mark carries. */
-    --av-tone-blocked: 3 3 5;
+    /* `blocked` is a wall. On a floor this dark a darker wall disappears, so
+       here it is a lighter grey block, 3:1 or better against the floor. */
+    --av-tone-blocked: 98 98 122;
     --av-tone-blocked-soft: 14 14 22;
     --av-tone-blocked-ink: 138 138 172;
   }

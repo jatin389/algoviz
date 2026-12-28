@@ -1,10 +1,12 @@
-import { ref, reactive, computed } from 'vue';
+import { ref, reactive, computed, watch } from 'vue';
 import { algorithms } from '@/algorithms';
 import type { SortAlgoKey } from '@/algorithms';
 import { source, sourceMap } from '@/algorithms/source';
 import { sortCues } from '@/algorithms/sortCues';
 import { NO_CUES } from '@/audio/cues';
 import type { SortStep } from '@/types';
+import { buildArray, DEFAULT_SHAPE } from '@/utils/arrayShapes';
+import type { ArrayShape } from '@/utils/arrayShapes';
 import { createRng, randomSeed } from '@/utils/rng';
 import { useStepPlayer } from './useStepPlayer';
 import { useAudioCues } from './useAudioCues';
@@ -52,8 +54,12 @@ export function useSorter(options: UseSorterOptions = {}) {
   const size = ref(45); // number of bars (10..100)
   const speed = ref(60); // 1..100, higher = faster
   const algoKey = ref<SortAlgoKey>('bubble');
-  /** Reproduces the dataset exactly: same seed + same size = same bars. */
+  /** Reproduces the dataset exactly: same seed, size and shape = same bars. */
   const seed = ref(randomSeed());
+  /** How the generated values are arranged. */
+  const shape = ref<ArrayShape>(DEFAULT_SHAPE);
+  /** Values someone typed in, or null while the dataset comes from the seed. */
+  const custom = ref<number[] | null>(null);
 
   // ---- Live visualization state ---------------------------------------------
   const array = ref<number[]>([]); // current bar values
@@ -73,13 +79,6 @@ export function useSorter(options: UseSorterOptions = {}) {
   // sorts (counting/radix) render zero-filled placeholder slots mid-run, which
   // would otherwise shrink the apparent max before the true max value lands.
   const maxValue = ref(1);
-
-  // Fresh Rng per call: a long-lived instance would keep advancing, so
-  // regenerating twice with the same seed would silently stop reproducing.
-  function randomArray(n: number) {
-    const rng = createRng(seed.value);
-    return Array.from({ length: n }, () => rng.int(1, 99));
-  }
 
   function resetHighlights() {
     highlights.comparing = [];
@@ -122,20 +121,27 @@ export function useSorter(options: UseSorterOptions = {}) {
     onAdvance: audio ? (step) => cues.play(sortCues[algoKey.value]?.(step) ?? NO_CUES) : undefined,
   });
 
-  /** Rebuild the dataset from the current seed and return to a clean idle state. */
-  function generate() {
-    baseArray.value = randomArray(size.value);
-    maxValue.value = Math.max(...baseArray.value, 1);
+  /** Show `values` as the dataset and return to a clean idle state. */
+  function install(values: number[]) {
+    baseArray.value = [...values];
+    maxValue.value = Math.max(...values, 1);
     player.reset();
+  }
+
+  /** Rebuild the dataset from the seed, size and shape, dropping any typed values. */
+  function generate() {
+    custom.value = null;
+    // Fresh Rng per call: a long-lived instance would keep advancing, so
+    // regenerating twice with the same seed would silently stop reproducing.
+    install(buildArray(shape.value, size.value, createRng(seed.value)));
   }
 
   /** Install a caller-supplied dataset (custom input, or compare-mode mirroring). */
   function setArray(values: number[]) {
     if (values.length === 0) return;
-    baseArray.value = [...values];
+    custom.value = [...values];
     size.value = values.length;
-    maxValue.value = Math.max(...values, 1);
-    player.reset();
+    install(values);
   }
 
   /** The pseudocode line responsible for the step on screen; null when untagged. */
@@ -170,10 +176,19 @@ export function useSorter(options: UseSorterOptions = {}) {
   // Hydrate from the URL BEFORE the initial generate(): a shared seed or
   // size must be in place before the first dataset is built, or the link
   // reproduces the wrong array.
-  if (syncUrl) useUrlState(sorterUrlParams({ algoKey, size, speed, seed }));
+  if (syncUrl) useUrlState(sorterUrlParams({ algoKey, size, speed, seed, shape, custom }));
 
   // Seed an initial dataset so the UI has something to show on mount.
-  generate();
+  if (custom.value) setArray(custom.value);
+  else generate();
+
+  // Any of these describes a different dataset. `setArray` also moves `size`,
+  // to the length of what was typed, and that must not throw the values away.
+  watch([size, seed, shape], ([n, nextSeed, nextShape], [, lastSeed, lastShape]) => {
+    const onlyFollowsTyped =
+      custom.value?.length === n && nextSeed === lastSeed && nextShape === lastShape;
+    if (!onlyFollowsTyped && player.canEdit.value) generate();
+  });
 
   return {
     // inputs
@@ -181,6 +196,8 @@ export function useSorter(options: UseSorterOptions = {}) {
     speed,
     algoKey,
     seed,
+    shape,
+    custom,
     // state
     array,
     baseArray,

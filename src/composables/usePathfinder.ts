@@ -2,10 +2,11 @@ import { ref, reactive, computed } from 'vue';
 import { algorithms } from '@/algorithms/pathfinding';
 import type { PathAlgoKey } from '@/algorithms/pathfinding';
 import type { Coord, Grid, PathStep } from '@/types';
+import { buildMaze } from '@/utils/maze';
 import { createRng, randomSeed } from '@/utils/rng';
 import { useStepPlayer } from './useStepPlayer';
 import { useUrlState } from './useUrlState';
-import { pathfinderUrlParams, coordRef } from './urlParams';
+import { pathfinderUrlParams, coordRef, wallsRef } from './urlParams';
 
 const ROWS = 15;
 const COLS = 25;
@@ -38,13 +39,18 @@ export function usePathfinder() {
   // paints start/end on first render, so hydration still has to land before
   // that first paint rather than in onMounted.
   //
-  // Walls are deliberately NOT part of the URL: a 375-cell bitmask would need
-  // a versioned base64+RLE format to be worth the complexity. Hand-painted
-  // walls do not survive a share link. `randomizeWalls` is fully
-  // deterministic given `seed`, so a *randomized* maze still reproduces.
-  useUrlState(
+  // The walls travel as one bit per cell, so a maze drawn by hand survives a
+  // link as well as a generated one does.
+  const { hydrated } = useUrlState(
     pathfinderUrlParams(
-      { algoKey, speed, seed, start: coordRef(start), end: coordRef(end) },
+      {
+        algoKey,
+        speed,
+        seed,
+        start: coordRef(start),
+        end: coordRef(end),
+        walls: wallsRef(walls),
+      },
       { rows: ROWS, cols: COLS },
     ),
   );
@@ -167,7 +173,32 @@ export function usePathfinder() {
     player.reset();
   }
 
-  /** A different maze. `randomizeWalls()` alone redraws the one the seed already describes. */
+  /** Corridors with a guaranteed way through, unlike `randomizeWalls`. */
+  function buildMazeWalls() {
+    if (!player.canEdit.value) return;
+    walls.clear();
+    for (const wall of buildMaze(ROWS, COLS, start, end, createRng(seed.value))) walls.add(wall);
+    player.reset();
+  }
+
+  function newMaze() {
+    if (!player.canEdit.value) return;
+    seed.value = randomSeed();
+    buildMazeWalls();
+  }
+
+  // An empty grid gives every algorithm the same dull straight line, so a first
+  // visit opens on a maze. A link from before walls were saved described an
+  // empty grid, and keeps showing one.
+  const isOldLink = (['seed', 'start', 'end'] as const).some((param) => hydrated.has(param));
+  if (hydrated.has('walls')) {
+    walls.delete(key(start.row, start.col));
+    walls.delete(key(end.row, end.col));
+  } else if (!isOldLink) {
+    buildMazeWalls();
+  }
+
+  /** Different walls. `randomizeWalls()` alone redraws the ones the seed already describes. */
   function shuffleWalls() {
     if (!player.canEdit.value) return;
     seed.value = randomSeed();
@@ -213,6 +244,7 @@ export function usePathfinder() {
     placeEnd,
     randomizeWalls,
     shuffleWalls,
+    newMaze,
     run: player.run,
     pause: player.pause,
     reset: player.reset,

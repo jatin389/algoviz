@@ -10,12 +10,17 @@ defineProps<{ canEdit: boolean }>();
 const emit = defineEmits<{
   'clear-walls': [];
   'randomize-walls': [];
+  'new-maze': [];
 }>();
 </script>
 
 <template>
   <AvPanel title="Options">
     <div class="grid grid-cols-2 gap-2">
+      <AvButton variant="neutral" class="col-span-2" :disabled="!canEdit" @click="emit('new-maze')">
+        <AvIcon name="shuffle" />
+        New maze
+      </AvButton>
       <AvButton variant="neutral" :disabled="!canEdit" @click="emit('randomize-walls')">
         <AvIcon name="shuffle" />
         Random walls

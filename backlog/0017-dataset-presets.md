@@ -1,12 +1,13 @@
 ---
 id: 0017
 title: Dataset presets
-status: ready
+status: done
 priority: P1
 effort: S
 zone: A
 created: 2026-08-09
 refined_at: 2026-08-09
+closed: 2026-12-28
 ---
 
 ## Idea
@@ -21,3 +22,4 @@ Nearly-sorted, reverse-sorted, few-unique-values, real-world-ish presets — sho
 
 ## Notes
 - 2026-08-09: Captured in bulk from the AlgoViz Expansion Atlas brainstorm (idea catalog + prioritization pass), alongside 42 sibling items.
+- 2026-12-28: Shipped as five starting orders in the sorting dataset panel: shuffled, nearly sorted, reversed, few values and already sorted. `arrayShapes.test.ts` checks that what each one claims is true.

@@ -8,9 +8,9 @@ An interactive, single-page app for watching algorithms and data structures work
 
 Eleven independent categories, selectable from the top nav — each owns its own state and visualization, nothing is mixed together:
 
-- **Sorting** — Bubble, Selection, Insertion, Merge, Quick, Heap, Shell, Comb, Counting, and Radix sort, each with a description and Big-O complexity card. Color-coded bars (unsorted/comparing/swapping/sorted) with smooth transitions, live comparisons/swaps/steps/elapsed stats. A code panel follows along as it runs, toggling between hand-written pseudocode and the generator's real source — highlighting the `yield` it is suspended at.
-- **Searching** — Linear and Binary Search over a sorted array, with random present/missing target pickers and a found/not-found result banner.
-- **Pathfinding** — BFS, DFS, Dijkstra, and A* on an editable grid. Draw walls by dragging, relocate start/end, randomize a maze, and watch the frontier/visited/path colors animate.
+- **Sorting** — Bubble, Selection, Insertion, Merge, Quick, Heap, Shell, Comb, Counting, and Radix sort, each with a description and Big-O complexity card. Color-coded bars (unsorted/comparing/swapping/sorted) with smooth transitions, live comparisons/swaps/steps/elapsed stats. The data can start shuffled, nearly sorted, reversed, already sorted or with few distinct values, which decides which sort wins. A code panel follows along as it runs, toggling between hand-written pseudocode and the generator's real source — highlighting the `yield` it is suspended at.
+- **Searching** — Linear, Binary, Jump, Interpolation and Exponential Search over a sorted array, with random present/missing target pickers and a found/not-found result banner.
+- **Pathfinding** — BFS, DFS, Dijkstra, A*, Bellman-Ford and Floyd-Warshall on an editable grid. Generate a maze or draw walls by dragging, relocate start/end, and watch the frontier/visited/path colors animate.
 - **BST** — interactive Binary Search Tree insert/search/delete, animated as a live SVG tree diagram.
 - **Heap** — interactive min/max binary heap insert/extract, shown as both a tree diagram and its backing array.
 - **Graph** — BFS/DFS traversal, cycle detection and a bipartite check over a generated node-link graph; click any node to set the traversal start.
@@ -22,6 +22,10 @@ Eleven independent categories, selectable from the top nav — each owns its own
 
 Plus, app-wide:
 
+- **Every step in words** — a line under the playback bar says what just happened, and a screen
+  reader announces it as you step. Space and the arrow keys drive playback everywhere.
+- **Big O cheat sheet** — every algorithm's bounds in one sortable table, each linked to a run.
+- **Today's race** — one shared array a day, and a guess at which of three sorts compares least.
 - **Eight themes** — Midnight, Daylight, Neon, Pastel, Monochrome, Terminal, Paper and High
   Contrast — picked from the header and persisted to `localStorage`. They reskin the whole app,
   visualizations included, and change geometry and typography as well as colour: Terminal squares
@@ -210,6 +214,6 @@ One tag may map to several source lines (nothing stops two yields sharing one), 
 
 Every run is reproducible from its seed: `utils/rng.ts` holds a seeded mulberry32, and `randomSeed()` is the app's single remaining `Math.random` call. Any function drawing randomness constructs its `Rng` **fresh on each call** — a long-lived instance would keep advancing, so the same seed would stop reproducing.
 
-Configuration round-trips through the part of the address after the `#` (`/sorting/#algo=quick&size=60&seed=1839274611`), so any setup is a shareable link. Hand-painted pathfinding walls are the one thing that does not survive a link; randomized mazes do, since they derive from the seed.
+Configuration round-trips through the part of the address after the `#` (`/sorting/#algo=quick&size=60&seed=1839274611`), so any setup is a shareable link. Typed arrays (`arr`) and pathfinding walls (`walls`, one bit per cell) travel in the link too.
 
 To add a new algorithm to an existing category, drop a new generator in that category's `algorithms/` folder and register it in its `index.ts` — it appears in the UI automatically. To add a whole new category, follow the same pattern: a generator module, a composable built on `useStepPlayer`, category-specific components, and a self-contained view added to `navRoutes`.

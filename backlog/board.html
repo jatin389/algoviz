@@ -5,7 +5,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="generated-at" content="2026-08-19T16:04:56.233Z">
+<meta name="generated-at" content="2026-12-28T14:59:35.347Z">
 <title>AlgoViz Backlog Board</title>
 <style>
 
@@ -1060,10 +1060,10 @@
     <span class="theme-toggle-text">Theme</span>
   </button>
   </div>
-  <p class="subtitle">49 tracked tasks &middot; 5 with a lab &middot; 44 unresearched &middot; generated 2026-08-19T16:04:56.233Z</p>
+  <p class="subtitle">49 tracked tasks &middot; 5 with a lab &middot; 44 unresearched &middot; generated 2026-12-28T14:59:35.347Z</p>
   <div class="stats">
         <div class="stat">
-          <span class="stat-count">34</span>
+          <span class="stat-count">30</span>
           <span class="stat-label">Ready</span>
         </div>
         <div class="stat">
@@ -1075,7 +1075,7 @@
           <span class="stat-label">Inbox</span>
         </div>
         <div class="stat">
-          <span class="stat-count">6</span>
+          <span class="stat-count">10</span>
           <span class="stat-label">Done</span>
         </div></div>
 </header>
@@ -1085,10 +1085,10 @@
     Status
     <select id="filter-status">
       <option value="">All statuses</option>
-      <option value="ready">Ready (34)</option>
+      <option value="ready">Ready (30)</option>
             <option value="in-progress">In Progress (5)</option>
             <option value="inbox">Inbox (4)</option>
-            <option value="done">Done (6)</option>
+            <option value="done">Done (10)</option>
     </select>
   </label>
   <label>
@@ -1148,88 +1148,6 @@
       data-status="ready"
       data-priority="P1"
       data-effort="S"
-      data-zone="A"
-      data-lab="unresearched"
-      data-search="complexity cheat-sheet page one sortable table of every algorithm's time/space complexity, stability, and in-place-ness — today that information is scattered one card at a time across categories. extend the map complexity-measurement">
-      <button class="card-header" type="button" aria-expanded="false">
-        <span class="card-id">0011</span>
-        <span class="card-title">Complexity cheat-sheet page</span>
-        <span class="card-badges">
-          <span class="chip zone-chip zone-A" title="Zone A — Extend the map">A &middot; Extend the map</span>
-          <span class="pill status-ready">Ready</span>
-          <span class="badge priority-P1">P1</span>
-          <span class="badge effort-S" title="Small effort"><span class="effort-bars" aria-hidden="true"><span class="effort-bar filled"></span><span class="effort-bar"></span><span class="effort-bar"></span></span>S</span>
-          <span class="chip leverage-marker" title="Unblocks 2 other items once researched">&#9650; unblocks 2</span>
-          
-        </span>
-        <span class="chevron" aria-hidden="true">&#9656;</span>
-      </button>
-      <div class="card-body">
-        <div class="card-meta">
-          <span>File: <code>0011-complexity-cheat-sheet-page.md</code></span>
-          <span>Created: 2026-08-09</span>
-          <span>Refined: 2026-08-09</span>
-          <span>Cluster: <code>complexity-measurement</code></span>
-          <span>Lab: <span class="pill lab-status-unresearched">Unresearched</span></span>
-          <span><a class="lab-link" href="lab/0011.html">Open lab page →</a></span>
-          
-        </div>
-        <h3>Idea</h3>
-        <pre class="section-text">One sortable table of every algorithm's time/space complexity, stability, and in-place-ness — today that information is scattered one card at a time across categories.</pre>
-        <h3>Refinement</h3>
-        <pre class="section-text">**Goal:** A single reference view aggregating `Complexity`/`TimeSpaceComplexity` metadata already present in each algorithm registry.
-**Zone:** A — Extend the map
-**Effort:** S
-**Priority rationale:** Nearly free — the data already exists in the registries, this is presentation-only.
-**Open questions:** Sortable/filterable UI details not yet scoped.</pre>
-      </div>
-    </article>
-
-    <article class="card"
-      data-status="ready"
-      data-priority="P1"
-      data-effort="S"
-      data-zone="A"
-      data-lab="unresearched"
-      data-search="dataset presets nearly-sorted, reverse-sorted, few-unique-values, real-world-ish presets — shows *why* insertion sort shines on nearly-sorted data instead of just asserting it in a complexity card. extend the map ">
-      <button class="card-header" type="button" aria-expanded="false">
-        <span class="card-id">0017</span>
-        <span class="card-title">Dataset presets</span>
-        <span class="card-badges">
-          <span class="chip zone-chip zone-A" title="Zone A — Extend the map">A &middot; Extend the map</span>
-          <span class="pill status-ready">Ready</span>
-          <span class="badge priority-P1">P1</span>
-          <span class="badge effort-S" title="Small effort"><span class="effort-bars" aria-hidden="true"><span class="effort-bar filled"></span><span class="effort-bar"></span><span class="effort-bar"></span></span>S</span>
-          
-          
-        </span>
-        <span class="chevron" aria-hidden="true">&#9656;</span>
-      </button>
-      <div class="card-body">
-        <div class="card-meta">
-          <span>File: <code>0017-dataset-presets.md</code></span>
-          <span>Created: 2026-08-09</span>
-          <span>Refined: 2026-08-09</span>
-          
-          <span>Lab: <span class="pill lab-status-unresearched">Unresearched</span></span>
-          <span><a class="lab-link" href="lab/0017.html">Open lab page →</a></span>
-          
-        </div>
-        <h3>Idea</h3>
-        <pre class="section-text">Nearly-sorted, reverse-sorted, few-unique-values, real-world-ish presets — shows *why* insertion sort shines on nearly-sorted data instead of just asserting it in a complexity card.</pre>
-        <h3>Refinement</h3>
-        <pre class="section-text">**Goal:** A preset picker in `DatasetPanel.vue` generating arrays with specific structural properties, on top of the existing seeded RNG.
-**Zone:** A — Extend the map
-**Effort:** S
-**Priority rationale:** Cheap, and meaningfully improves the core sorting teaching story with minimal new code.
-**Open questions:** Exact preset list and generation rules not yet scoped.</pre>
-      </div>
-    </article>
-
-    <article class="card"
-      data-status="ready"
-      data-priority="P1"
-      data-effort="S"
       data-zone="B"
       data-lab="unresearched"
       data-search="time-travel diff full step history is already recorded for scrubbing (`usestepplayer`'s tape). let a user pick two arbitrary steps and show a diff of exactly what changed between them — &quot;what did these 50 steps actually accomplish.&quot; off the map sequence-diff">
@@ -1264,47 +1182,6 @@
 **Effort:** S
 **Priority rationale:** The underlying data already exists (`useStepPlayer.ts`); this is close to presentation-only.
 **Open questions:** Acceptance criteria and diff UI (per-category, since snapshot shapes differ) not yet scoped.</pre>
-      </div>
-    </article>
-
-    <article class="card"
-      data-status="ready"
-      data-priority="P1"
-      data-effort="S"
-      data-zone="B"
-      data-lab="unresearched"
-      data-search="seed-of-the-day derive a deterministic seed from the date (seeding is already the app's whole reproducibility model) so everyone gets the same dataset today — &quot;quicksort took 41 comparisons on today's array, beat that with a different pivot rule.&quot; off the map seed-challenge">
-      <button class="card-header" type="button" aria-expanded="false">
-        <span class="card-id">0025</span>
-        <span class="card-title">Seed-of-the-day</span>
-        <span class="card-badges">
-          <span class="chip zone-chip zone-B" title="Zone B — Off the map">B &middot; Off the map</span>
-          <span class="pill status-ready">Ready</span>
-          <span class="badge priority-P1">P1</span>
-          <span class="badge effort-S" title="Small effort"><span class="effort-bars" aria-hidden="true"><span class="effort-bar filled"></span><span class="effort-bar"></span><span class="effort-bar"></span></span>S</span>
-          
-          
-        </span>
-        <span class="chevron" aria-hidden="true">&#9656;</span>
-      </button>
-      <div class="card-body">
-        <div class="card-meta">
-          <span>File: <code>0025-seed-of-the-day.md</code></span>
-          <span>Created: 2026-08-09</span>
-          <span>Refined: 2026-08-09</span>
-          <span>Cluster: <code>seed-challenge</code></span>
-          <span>Lab: <span class="pill lab-status-unresearched">Unresearched</span></span>
-          <span><a class="lab-link" href="lab/0025.html">Open lab page →</a></span>
-          
-        </div>
-        <h3>Idea</h3>
-        <pre class="section-text">Derive a deterministic seed from the date (seeding is already the app's whole reproducibility model) so everyone gets the same dataset today — &quot;quicksort took 41 comparisons on today's array, beat that with a different pivot rule.&quot;</pre>
-        <h3>Refinement</h3>
-        <pre class="section-text">**Goal:** A date → seed function reusing `utils/rng.ts`'s existing seeded mulberry32, wired into a &quot;today's challenge&quot; entry point.
-**Zone:** B — Off the map
-**Effort:** S
-**Priority rationale:** Cheap given the reproducibility model already exists; strong retention/engagement hook.
-**Open questions:** Acceptance criteria and where &quot;today's seed&quot; surfaces in the UI not yet scoped.</pre>
       </div>
     </article>
 
@@ -1510,47 +1387,6 @@
 **Effort:** M
 **Priority rationale:** Recommended route step 3; proven playbook from a comparable successful tool, and deterministic seeding makes grading cheap to implement.
 **Open questions:** Acceptance criteria, level-authoring format, and which challenges ship first not yet scoped.</pre>
-      </div>
-    </article>
-
-    <article class="card"
-      data-status="ready"
-      data-priority="P1"
-      data-effort="S"
-      data-zone="D"
-      data-lab="unresearched"
-      data-search="step narration a running text log — &quot;compared a[3]=5 and a[4]=3, swapped&quot; — generated from each step snapshot. gives screen-reader accessibility, a copy-pasteable trace, and searchable step text from one feature. almost nothing in this space is accessible today, and the app already has the `line`/pseudocode tagging to hang it on. instruments snapshot-to-text">
-      <button class="card-header" type="button" aria-expanded="false">
-        <span class="card-id">0042</span>
-        <span class="card-title">Step narration</span>
-        <span class="card-badges">
-          <span class="chip zone-chip zone-D" title="Zone D — Instruments">D &middot; Instruments</span>
-          <span class="pill status-ready">Ready</span>
-          <span class="badge priority-P1">P1</span>
-          <span class="badge effort-S" title="Small effort"><span class="effort-bars" aria-hidden="true"><span class="effort-bar filled"></span><span class="effort-bar"></span><span class="effort-bar"></span></span>S</span>
-          <span class="chip leverage-marker" title="Unblocks 3 other items once researched">&#9650; unblocks 3</span>
-          <span class="chip blocked-marker" title="Depends on an item with no lab yet">&#9888; blocked</span>
-        </span>
-        <span class="chevron" aria-hidden="true">&#9656;</span>
-      </button>
-      <div class="card-body">
-        <div class="card-meta">
-          <span>File: <code>0042-step-narration.md</code></span>
-          <span>Created: 2026-08-09</span>
-          <span>Refined: 2026-08-09</span>
-          <span>Cluster: <code>snapshot-to-text</code></span>
-          <span>Lab: <span class="pill lab-status-unresearched">Unresearched</span></span>
-          <span><a class="lab-link" href="lab/0042.html">Open lab page →</a></span>
-          
-        </div>
-        <h3>Idea</h3>
-        <pre class="section-text">A running text log — &quot;compared a[3]=5 and a[4]=3, swapped&quot; — generated from each step snapshot. Gives screen-reader accessibility, a copy-pasteable trace, and searchable step text from one feature. Almost nothing in this space is accessible today, and the app already has the `line`/pseudocode tagging to hang it on.</pre>
-        <h3>Refinement</h3>
-        <pre class="section-text">**Goal:** A per-category &quot;describe this step&quot; function turning a snapshot into a sentence, rendered as a live-updating, screen-reader-friendly log alongside the visualization.
-**Zone:** D — Instruments
-**Effort:** S
-**Priority rationale:** Recommended route step 3; cheap, and closes a real accessibility gap that's a genuine differentiator versus other visualizers in this space.
-**Open questions:** Acceptance criteria and narration copy templates per category not yet scoped.</pre>
       </div>
     </article>
 
@@ -3157,6 +2993,170 @@ freely.
     <article class="card"
       data-status="done"
       data-priority="P1"
+      data-effort="S"
+      data-zone="A"
+      data-lab="unresearched"
+      data-search="complexity cheat-sheet page one sortable table of every algorithm's time/space complexity, stability, and in-place-ness — today that information is scattered one card at a time across categories. extend the map complexity-measurement">
+      <button class="card-header" type="button" aria-expanded="false">
+        <span class="card-id">0011</span>
+        <span class="card-title">Complexity cheat-sheet page</span>
+        <span class="card-badges">
+          <span class="chip zone-chip zone-A" title="Zone A — Extend the map">A &middot; Extend the map</span>
+          <span class="pill status-done">Done</span>
+          <span class="badge priority-P1">P1</span>
+          <span class="badge effort-S" title="Small effort"><span class="effort-bars" aria-hidden="true"><span class="effort-bar filled"></span><span class="effort-bar"></span><span class="effort-bar"></span></span>S</span>
+          <span class="chip leverage-marker" title="Unblocks 2 other items once researched">&#9650; unblocks 2</span>
+          
+        </span>
+        <span class="chevron" aria-hidden="true">&#9656;</span>
+      </button>
+      <div class="card-body">
+        <div class="card-meta">
+          <span>File: <code>0011-complexity-cheat-sheet-page.md</code></span>
+          <span>Created: 2026-08-09</span>
+          <span>Refined: 2026-08-09</span>
+          <span>Cluster: <code>complexity-measurement</code></span>
+          <span>Lab: <span class="pill lab-status-unresearched">Unresearched</span></span>
+          <span><a class="lab-link" href="lab/0011.html">Open lab page →</a></span>
+          
+        </div>
+        <h3>Idea</h3>
+        <pre class="section-text">One sortable table of every algorithm's time/space complexity, stability, and in-place-ness — today that information is scattered one card at a time across categories.</pre>
+        <h3>Refinement</h3>
+        <pre class="section-text">**Goal:** A single reference view aggregating `Complexity`/`TimeSpaceComplexity` metadata already present in each algorithm registry.
+**Zone:** A — Extend the map
+**Effort:** S
+**Priority rationale:** Nearly free — the data already exists in the registries, this is presentation-only.
+**Open questions:** Sortable/filterable UI details not yet scoped.</pre>
+      </div>
+    </article>
+
+    <article class="card"
+      data-status="done"
+      data-priority="P1"
+      data-effort="S"
+      data-zone="A"
+      data-lab="unresearched"
+      data-search="dataset presets nearly-sorted, reverse-sorted, few-unique-values, real-world-ish presets — shows *why* insertion sort shines on nearly-sorted data instead of just asserting it in a complexity card. extend the map ">
+      <button class="card-header" type="button" aria-expanded="false">
+        <span class="card-id">0017</span>
+        <span class="card-title">Dataset presets</span>
+        <span class="card-badges">
+          <span class="chip zone-chip zone-A" title="Zone A — Extend the map">A &middot; Extend the map</span>
+          <span class="pill status-done">Done</span>
+          <span class="badge priority-P1">P1</span>
+          <span class="badge effort-S" title="Small effort"><span class="effort-bars" aria-hidden="true"><span class="effort-bar filled"></span><span class="effort-bar"></span><span class="effort-bar"></span></span>S</span>
+          
+          
+        </span>
+        <span class="chevron" aria-hidden="true">&#9656;</span>
+      </button>
+      <div class="card-body">
+        <div class="card-meta">
+          <span>File: <code>0017-dataset-presets.md</code></span>
+          <span>Created: 2026-08-09</span>
+          <span>Refined: 2026-08-09</span>
+          
+          <span>Lab: <span class="pill lab-status-unresearched">Unresearched</span></span>
+          <span><a class="lab-link" href="lab/0017.html">Open lab page →</a></span>
+          
+        </div>
+        <h3>Idea</h3>
+        <pre class="section-text">Nearly-sorted, reverse-sorted, few-unique-values, real-world-ish presets — shows *why* insertion sort shines on nearly-sorted data instead of just asserting it in a complexity card.</pre>
+        <h3>Refinement</h3>
+        <pre class="section-text">**Goal:** A preset picker in `DatasetPanel.vue` generating arrays with specific structural properties, on top of the existing seeded RNG.
+**Zone:** A — Extend the map
+**Effort:** S
+**Priority rationale:** Cheap, and meaningfully improves the core sorting teaching story with minimal new code.
+**Open questions:** Exact preset list and generation rules not yet scoped.</pre>
+      </div>
+    </article>
+
+    <article class="card"
+      data-status="done"
+      data-priority="P1"
+      data-effort="S"
+      data-zone="B"
+      data-lab="unresearched"
+      data-search="seed-of-the-day derive a deterministic seed from the date (seeding is already the app's whole reproducibility model) so everyone gets the same dataset today — &quot;quicksort took 41 comparisons on today's array, beat that with a different pivot rule.&quot; off the map seed-challenge">
+      <button class="card-header" type="button" aria-expanded="false">
+        <span class="card-id">0025</span>
+        <span class="card-title">Seed-of-the-day</span>
+        <span class="card-badges">
+          <span class="chip zone-chip zone-B" title="Zone B — Off the map">B &middot; Off the map</span>
+          <span class="pill status-done">Done</span>
+          <span class="badge priority-P1">P1</span>
+          <span class="badge effort-S" title="Small effort"><span class="effort-bars" aria-hidden="true"><span class="effort-bar filled"></span><span class="effort-bar"></span><span class="effort-bar"></span></span>S</span>
+          
+          
+        </span>
+        <span class="chevron" aria-hidden="true">&#9656;</span>
+      </button>
+      <div class="card-body">
+        <div class="card-meta">
+          <span>File: <code>0025-seed-of-the-day.md</code></span>
+          <span>Created: 2026-08-09</span>
+          <span>Refined: 2026-08-09</span>
+          <span>Cluster: <code>seed-challenge</code></span>
+          <span>Lab: <span class="pill lab-status-unresearched">Unresearched</span></span>
+          <span><a class="lab-link" href="lab/0025.html">Open lab page →</a></span>
+          
+        </div>
+        <h3>Idea</h3>
+        <pre class="section-text">Derive a deterministic seed from the date (seeding is already the app's whole reproducibility model) so everyone gets the same dataset today — &quot;quicksort took 41 comparisons on today's array, beat that with a different pivot rule.&quot;</pre>
+        <h3>Refinement</h3>
+        <pre class="section-text">**Goal:** A date → seed function reusing `utils/rng.ts`'s existing seeded mulberry32, wired into a &quot;today's challenge&quot; entry point.
+**Zone:** B — Off the map
+**Effort:** S
+**Priority rationale:** Cheap given the reproducibility model already exists; strong retention/engagement hook.
+**Open questions:** Acceptance criteria and where &quot;today's seed&quot; surfaces in the UI not yet scoped.</pre>
+      </div>
+    </article>
+
+    <article class="card"
+      data-status="done"
+      data-priority="P1"
+      data-effort="S"
+      data-zone="D"
+      data-lab="unresearched"
+      data-search="step narration a running text log — &quot;compared a[3]=5 and a[4]=3, swapped&quot; — generated from each step snapshot. gives screen-reader accessibility, a copy-pasteable trace, and searchable step text from one feature. almost nothing in this space is accessible today, and the app already has the `line`/pseudocode tagging to hang it on. instruments snapshot-to-text">
+      <button class="card-header" type="button" aria-expanded="false">
+        <span class="card-id">0042</span>
+        <span class="card-title">Step narration</span>
+        <span class="card-badges">
+          <span class="chip zone-chip zone-D" title="Zone D — Instruments">D &middot; Instruments</span>
+          <span class="pill status-done">Done</span>
+          <span class="badge priority-P1">P1</span>
+          <span class="badge effort-S" title="Small effort"><span class="effort-bars" aria-hidden="true"><span class="effort-bar filled"></span><span class="effort-bar"></span><span class="effort-bar"></span></span>S</span>
+          <span class="chip leverage-marker" title="Unblocks 3 other items once researched">&#9650; unblocks 3</span>
+          <span class="chip blocked-marker" title="Depends on an item with no lab yet">&#9888; blocked</span>
+        </span>
+        <span class="chevron" aria-hidden="true">&#9656;</span>
+      </button>
+      <div class="card-body">
+        <div class="card-meta">
+          <span>File: <code>0042-step-narration.md</code></span>
+          <span>Created: 2026-08-09</span>
+          <span>Refined: 2026-08-09</span>
+          <span>Cluster: <code>snapshot-to-text</code></span>
+          <span>Lab: <span class="pill lab-status-unresearched">Unresearched</span></span>
+          <span><a class="lab-link" href="lab/0042.html">Open lab page →</a></span>
+          
+        </div>
+        <h3>Idea</h3>
+        <pre class="section-text">A running text log — &quot;compared a[3]=5 and a[4]=3, swapped&quot; — generated from each step snapshot. Gives screen-reader accessibility, a copy-pasteable trace, and searchable step text from one feature. Almost nothing in this space is accessible today, and the app already has the `line`/pseudocode tagging to hang it on.</pre>
+        <h3>Refinement</h3>
+        <pre class="section-text">**Goal:** A per-category &quot;describe this step&quot; function turning a snapshot into a sentence, rendered as a live-updating, screen-reader-friendly log alongside the visualization.
+**Zone:** D — Instruments
+**Effort:** S
+**Priority rationale:** Recommended route step 3; cheap, and closes a real accessibility gap that's a genuine differentiator versus other visualizers in this space.
+**Open questions:** Acceptance criteria and narration copy templates per category not yet scoped.</pre>
+      </div>
+    </article>
+
+    <article class="card"
+      data-status="done"
+      data-priority="P1"
       data-effort="M"
       data-zone="D"
       data-lab="unresearched"
@@ -3339,7 +3339,7 @@ Shape:
   </div>
 
   <div class="group">
-    <h2 class="group-title">Done / Dropped (6)</h2>
+    <h2 class="group-title">Done / Dropped (10)</h2>
     <table class="done-table">
       <thead>
         <tr><th>ID</th><th>Resolution</th><th>Title</th><th>Closed</th></tr>
@@ -3380,6 +3380,30 @@ Shape:
           <td>done</td>
           <td>New category: Hash Table</td>
           <td>2026-08-13</td>
+        </tr>
+        <tr>
+          <td>0042</td>
+          <td>done</td>
+          <td>Step narration</td>
+          <td>2026-12-28</td>
+        </tr>
+        <tr>
+          <td>0011</td>
+          <td>done</td>
+          <td>Complexity cheat-sheet page</td>
+          <td>2026-12-28</td>
+        </tr>
+        <tr>
+          <td>0017</td>
+          <td>done</td>
+          <td>Dataset presets</td>
+          <td>2026-12-28</td>
+        </tr>
+        <tr>
+          <td>0025</td>
+          <td>done</td>
+          <td>Seed-of-the-day</td>
+          <td>2026-12-28</td>
         </tr>
       </tbody>
     </table>

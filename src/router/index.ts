@@ -23,6 +23,7 @@ import MstView from '@/views/MstView.vue';
 import HashTableView from '@/views/HashTableView.vue';
 import EmbedView from '@/views/EmbedView.vue';
 import AboutView from '@/views/AboutView.vue';
+import CheatSheetView from '@/views/CheatSheetView.vue';
 import NotFoundView from '@/views/NotFoundView.vue';
 
 // Every route carries the label the nav renders, so the tab bar is derived
@@ -206,6 +207,12 @@ export const routes: RouteRecordRaw[] = [
     name: 'embed',
     component: EmbedView,
     meta: { label: 'Embed', pitch: '', embed: true },
+  },
+  {
+    path: '/cheat-sheet',
+    name: 'cheat-sheet',
+    component: CheatSheetView,
+    meta: { label: 'Big O cheat sheet', pitch: '' },
   },
   { path: '/about', name: 'about', component: AboutView, meta: { label: 'About', pitch: '' } },
   // Says so, rather than quietly showing the home page: GitHub Pages serves

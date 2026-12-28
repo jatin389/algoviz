@@ -79,7 +79,8 @@ const playback = usePairedPlayback(sorter, rival, compare);
 
 // Parsing lives here rather than in DatasetPanel, so that component stays a
 // dumb renderer like every other one in this repo.
-const customArray = ref('');
+// A link that carries typed values shows them in the box they were typed into.
+const customArray = ref(sorter.custom.value?.join(', ') ?? '');
 const customError = ref<string | null>(null);
 
 function applyCustomArray() {
@@ -87,17 +88,6 @@ function applyCustomArray() {
   customError.value = error;
   if (!error) sorter.setArray(values);
 }
-
-// Changing the size slider (only possible while editable) rebuilds the dataset.
-watch(sorter.size, () => {
-  if (sorter.canEdit.value) sorter.generate();
-});
-
-// Typing a seed rebuilds from it, which is what makes a seed reproducible:
-// the same number always yields the same bars.
-watch(sorter.seed, () => {
-  if (sorter.canEdit.value) sorter.generate();
-});
 
 // Switching algorithms mid-view resets any finished run to a clean state so the
 // bars aren't left painted green from a previous algorithm.
@@ -225,8 +215,10 @@ const caption = computed(() => {
       <DatasetPanel
         v-model:custom="customArray"
         :seed="sorter.seed.value"
+        :shape="sorter.shape.value"
         :error="customError"
         :can-edit="sorter.canEdit.value"
+        @update:shape="sorter.shape.value = $event"
         @update:seed="sorter.seed.value = $event"
         @apply="applyCustomArray()"
         @randomize="sorter.randomizeSeed()"

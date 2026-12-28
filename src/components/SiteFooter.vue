@@ -33,6 +33,7 @@ const HEADING = 'mb-3 text-xs font-semibold uppercase tracking-wider text-ink-fa
           <li v-for="route in navRoutes" :key="route.path">
             <RouterLink :to="route.path" :class="LINK">{{ route.meta?.label }}</RouterLink>
           </li>
+          <li><RouterLink to="/cheat-sheet" :class="LINK">Big O cheat sheet</RouterLink></li>
         </ul>
       </nav>
 
