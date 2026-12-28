@@ -41,10 +41,10 @@ milliseconds per step.
 
 | Category | Path | Params |
 |---|---|---|
-| Sorting | `/embed/sorting` | `algo`, `size`, `speed`, `seed`, `cmp`, `algo2` |
-| Searching | `/embed/searching` | `algo`, `size`, `speed`, `seed`, `target` |
+| Sorting | `/embed/sorting` | `algo`, `size`, `speed`, `seed`, `shape`, `arr`, `cmp`, `algo2`, `skin` |
+| Searching | `/embed/searching` | `algo`, `size`, `speed`, `seed`, `arr`, `target` |
 | DP | `/embed/dp` | `algo`, `in`, `speed`, `seed` |
-| Pathfinding | `/embed/pathfinding` | `algo`, `speed`, `seed`, `start`, `end` |
+| Pathfinding | `/embed/pathfinding` | `algo`, `speed`, `seed`, `start`, `end`, `walls` |
 | BST | `/embed/bst` | `vals`, `speed` |
 | Heap | `/embed/heap` | `vals`, `mode`, `speed` |
 | Graph | `/embed/graph` | `algo`, `speed`, `seed`, `start` |
@@ -62,15 +62,19 @@ their own names.
 list of whole numbers, inserted in order (`vals=50,30,70`); an empty `vals=` opens
 on an empty structure. `mode=max` makes the heap a max-heap.
 
+**`shape` arranges a sort's data** before it starts: `nearly`, `reversed`, `few` or
+`sorted`, with a shuffled array when it is left out. `arr` is your own values, like
+`arr=5,3,9`, and wins over `seed`, `size` and `shape`. `walls` is the pathfinding
+grid's walls, one bit per cell; draw them in the app and copy the address.
+
 A malformed value is ignored rather than fatal: the widget falls back to that
 param's default instead of failing to render.
 
 ## Limits worth knowing
 
-- **Hand-painted pathfinding walls do not survive a link.** Only the grid's
-  start, end and algorithm round-trip; a maze painted by hand is not in the URL.
-  A maze generated with *Randomize* is reproducible, since it derives from
-  `seed`.
+- **An older pathfinding link opens on an empty grid.** Walls were not part of a
+  link before `walls` existed, so a link with a `seed` and no `walls` shows what
+  it always showed. One with neither opens on a maze.
 - **The sandbox runs code from the URL.** `/embed/sandbox/#src=…` carries a
   user-authored snippet in the link itself and executes it on load, inside a
   worker in a `sandbox="allow-scripts"` iframe with no access to the host page.

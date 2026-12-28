@@ -6,6 +6,7 @@ import { navRoutes } from '@/router';
 import { useLastVisited } from '@/composables/useLastVisited';
 import { THEMES } from '@/theme/themes';
 import CategoryGlyph from '@/components/landing/CategoryGlyph.vue';
+import DailyRace from '@/components/landing/DailyRace.vue';
 import HeroRun from '@/components/landing/HeroRun.vue';
 
 // The grid is derived from `navRoutes`, not a hand-maintained list — adding a
@@ -84,6 +85,8 @@ const counts = computed(() => [
       <HeroRun />
     </section>
 
+    <DailyRace />
+
     <!-- Hairline borders and a flat surface rather than lifting shadows: eleven
          cards that all hover-lift is eleven things asking for attention at once. -->
     <section v-for="group in groups" :key="group.name">
@@ -108,5 +111,13 @@ const counts = computed(() => [
         </li>
       </ul>
     </section>
+
+    <p class="text-base text-ink-muted">
+      Looking for complexities instead?
+      <RouterLink to="/cheat-sheet" class="font-semibold text-accent hover:underline"
+        >The Big O cheat sheet</RouterLink
+      >
+      has every algorithm here in one table.
+    </p>
   </div>
 </template>

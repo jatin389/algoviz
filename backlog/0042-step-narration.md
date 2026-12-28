@@ -1,7 +1,7 @@
 ---
 id: 0042
 title: Step narration
-status: ready
+status: done
 priority: P1
 effort: S
 zone: D
@@ -9,6 +9,7 @@ depends_on: 0010
 cluster: snapshot-to-text
 created: 2026-08-09
 refined_at: 2026-08-09
+closed: 2026-12-28
 ---
 
 ## Idea
@@ -23,3 +24,4 @@ A running text log — "compared a[3]=5 and a[4]=3, swapped" — generated from 
 
 ## Notes
 - 2026-08-09: Captured in bulk from the AlgoViz Expansion Atlas brainstorm (idea catalog + prioritization pass), alongside 42 sibling items.
+- 2026-12-28: Shipped as one sentence per step under the playback bar rather than a scrolling log. The scrubber is already the history, and a screen reader announces the sentence when someone steps. Copy lives in `src/narration/`.

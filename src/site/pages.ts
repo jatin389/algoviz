@@ -41,6 +41,12 @@ export const ABOUT_PAGE: SitePage = page('/about', 'About AlgoViz', {
   about: [],
 });
 
+export const CHEAT_SHEET_PAGE: SitePage = page('/cheat-sheet', 'Big O cheat sheet', {
+  description:
+    'Time and space complexity of sorting, searching, graph, dynamic programming, tree and hashing algorithms in one table, each with a run you can watch.',
+  about: [],
+});
+
 /** One entry per category in the navigation, keyed by route name. */
 export const CATEGORY_PAGES: Record<string, SitePage> = {
   sorting: page('/sorting', 'Sorting algorithm visualizer', {
@@ -139,5 +145,6 @@ export const NOT_FOUND_TITLE = `Page not found | ${SITE_NAME}`;
 export const INDEXED_PAGES: readonly SitePage[] = [
   HOME_PAGE,
   ...Object.values(CATEGORY_PAGES),
+  CHEAT_SHEET_PAGE,
   ABOUT_PAGE,
 ];

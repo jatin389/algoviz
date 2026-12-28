@@ -29,16 +29,12 @@ Captured in bulk on 2026-08-09 from the AlgoViz Expansion Atlas research/brainst
 | ID | Priority | Effort | Zone | Title | Description |
 |----|----------|--------|------|-------|--------------|
 | 0039 | P0 | S | D | Embeddable widgets | iframe-able `/embed/...` routes reusing existing URL state; pairs with the sandbox |
-| 0011 | P1 | S | A | Complexity cheat-sheet page | one sortable table of every algorithm's complexity/stability |
-| 0017 | P1 | S | A | Dataset presets | nearly-sorted, reverse-sorted, few-unique, real-world-ish array presets |
 | 0024 | P1 | S | B | Time-travel diff | diff any two recorded steps from the existing scrub history |
-| 0025 | P1 | S | B | Seed-of-the-day | date-derived seed so everyone gets today's same dataset |
 | 0031 | P1 | L | C | New domain: Database internals | B+tree, join races, WAL, isolation anomalies as steppable transactions |
 | 0035 | P1 | S | C | New domain: Number & text representation | IEEE-754, two's complement, endianness, UTF-8 — cheapest domain, high reach |
 | 0036 | P1 | M | C | New domain: Memory hierarchy | cache lines, false sharing, row-major vs column-major — best "aha" moment |
 | 0040 | P1 | M | D | Empirical complexity lab | measure real runtimes across n, plot against the theoretical curve |
 | 0041 | P1 | M | D | Challenge layer | LearnGitBranching-style levels with verified, seed-graded goal states |
-| 0042 | P1 | S | D | Step narration | live text log of each step — accessibility + copyable trace |
 | 0012 | P2 | M | A | Guided "Learn" mode | scripted, auto-paused walkthrough for first-time visitors |
 | 0013 | P2 | S | A | Predict-the-step quiz | guess the next comparison/swap before it's revealed |
 | 0014 | P2 | M | A | Compare mode, extended | race two algorithms beyond sorting (e.g. pathfinding) |
