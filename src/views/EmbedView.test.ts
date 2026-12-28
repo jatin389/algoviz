@@ -64,13 +64,10 @@ describe('embed route', () => {
     expect(wrapper.find('[data-testid="embed-shell"]').exists()).toBe(false);
   });
 
-  it('turns away a category that has no URL state', async () => {
-    // BST and Heap never call useUrlState, so an embed of them would accept
-    // `?seed=` and ignore it. They match the embed route (it is declared before
-    // the catch-all), so EmbedView has to reject them itself.
-    const { router } = await mountAt('/embed/bst');
+  it('embeds a tree built from the values in the link', async () => {
+    const { wrapper } = await mountAt('/embed/bst', { vals: '8,3,10' });
 
-    expect(router.currentRoute.value.path).toBe('/');
+    expect(wrapper.findAll('svg circle')).toHaveLength(3);
   });
 
   it('turns away an unknown category', async () => {

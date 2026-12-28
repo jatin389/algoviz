@@ -11,6 +11,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   insert: [value: number];
+  search: [value: number];
   remove: [value: number];
   seed: [count: number];
   reset: [];
@@ -31,6 +32,13 @@ function submitInsert() {
   if (!isValidInput.value || !props.canEdit) return;
   emit('insert', Number(inputValue.value));
   inputValue.value = '';
+}
+
+// The value stays in the box after a search, so the natural next step (insert it
+// if it was missing, delete it if it was there) does not mean retyping it.
+function submitSearch() {
+  if (!isValidInput.value || !props.canEdit) return;
+  emit('search', Number(inputValue.value));
 }
 
 function submitRemove() {
@@ -54,9 +62,12 @@ function submitRemove() {
       />
     </label>
 
-    <div class="mt-3 grid grid-cols-2 gap-2">
+    <div class="mt-3 grid grid-cols-3 gap-2">
       <AvButton variant="primary" :disabled="!canEdit || !isValidInput" @click="submitInsert">
         Insert
+      </AvButton>
+      <AvButton variant="neutral" :disabled="!canEdit || !isValidInput" @click="submitSearch">
+        Search
       </AvButton>
       <AvButton variant="danger" :disabled="!canEdit || !isValidInput" @click="submitRemove">
         Delete
@@ -75,13 +86,13 @@ function submitRemove() {
 
     <div class="mt-4 grid grid-cols-2 gap-2">
       <AvButton variant="neutral" :disabled="!canEdit" @click="emit('seed', 10)">
-        Seed random tree
+        Random tree
       </AvButton>
-      <AvButton variant="neutral" :disabled="!canEdit" @click="emit('reset')"> Reset </AvButton>
+      <AvButton variant="neutral" :disabled="!canEdit" @click="emit('reset')"> Clear </AvButton>
     </div>
 
     <p class="mt-3 text-center text-xs text-ink-faint">
-      Controls lock while an insert/delete animation is playing.
+      Controls lock while an operation is playing.
     </p>
   </AvPanel>
 </template>

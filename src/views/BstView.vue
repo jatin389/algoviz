@@ -85,7 +85,7 @@ const nodes = computed<DiagramNode[]>(() =>
 function stateForPhase(phase: BSTPhase | null): NodeState {
   if (phase === 'searching') return 'visiting';
   if (phase === 'removing') return 'removing';
-  if (phase === 'inserted' || phase === 'deleted') return 'inserted';
+  if (phase === 'inserted' || phase === 'deleted' || phase === 'found') return 'inserted';
   return 'default';
 }
 
@@ -99,6 +99,18 @@ const viewBoxHeight = computed(() => {
   return Math.max(200, Y_MARGIN * 2 + maxDepth * Y_SPACING);
 });
 
+/** What the last operation came to, in words. Null while nothing has finished. */
+const result = computed(() => {
+  const value = bst.operand.value;
+  if (bst.status.value !== 'done' || value === null) return null;
+  const compared = `${bst.stats.comparisons} ${bst.stats.comparisons === 1 ? 'comparison' : 'comparisons'}`;
+  if (bst.phase.value === 'found') return `Found ${value} after ${compared}.`;
+  if (bst.phase.value === 'not-found') return `${value} is not in the tree (${compared}).`;
+  if (bst.phase.value === 'inserted') return `Inserted ${value} after ${compared}.`;
+  if (bst.phase.value === 'deleted') return `Deleted ${value}.`;
+  return null;
+});
+
 const isEmpty = computed(() => bst.tree.value === null);
 </script>
 
@@ -110,6 +122,7 @@ const isEmpty = computed(() => bst.tree.value === null);
         :can-edit="bst.canEdit.value"
         :speed="bst.speed.value"
         @insert="bst.insert($event)"
+        @search="bst.search($event)"
         @remove="bst.remove($event)"
         @seed="bst.seed($event)"
         @reset="bst.reset()"
@@ -127,6 +140,9 @@ const isEmpty = computed(() => bst.tree.value === null);
           <AvStatCell label="Comparisons" :value="String(bst.stats.comparisons)" />
           <AvStatCell label="Steps" :value="String(bst.stats.steps)" />
         </div>
+        <p v-if="result" class="mt-3 text-center text-sm font-semibold text-ink" role="status">
+          {{ result }}
+        </p>
       </AvPanel>
 
       <AvPanel class="flex min-h-[320px] flex-1 items-center justify-center">

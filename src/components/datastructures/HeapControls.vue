@@ -93,9 +93,9 @@ function submitInsert() {
 
     <div class="mt-4 grid grid-cols-2 gap-2">
       <AvButton variant="neutral" :disabled="!canEdit" @click="emit('seed', 10)">
-        Seed random heap
+        Random heap
       </AvButton>
-      <AvButton variant="neutral" :disabled="!canEdit" @click="emit('reset')"> Reset </AvButton>
+      <AvButton variant="neutral" :disabled="!canEdit" @click="emit('reset')"> Clear </AvButton>
     </div>
 
     <p class="mt-3 text-center text-xs text-ink-faint">

@@ -75,6 +75,21 @@ describe('sorting algorithm generators', () => {
   });
 });
 
+// The complexity card says O(n) at best, so sorted input has to cost one pass.
+describe('bubble sort best case', () => {
+  it('stops after a single pass over sorted input', () => {
+    const input = Array.from({ length: 50 }, (_, i) => i);
+    const steps = runToCompletion(algorithms.bubble.generator, input);
+    expect(steps[steps.length - 1].comparisons).toBe(49);
+  });
+
+  it('still does the full work on reversed input', () => {
+    const input = Array.from({ length: 50 }, (_, i) => 50 - i);
+    const steps = runToCompletion(algorithms.bubble.generator, input);
+    expect(steps[steps.length - 1].comparisons).toBe((50 * 49) / 2);
+  });
+});
+
 // Editing a pseudocode array without renumbering the `line` arguments in the
 // generator is invisible on screen except as a highlight on the wrong line, so
 // the index bounds are pinned here instead.

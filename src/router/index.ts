@@ -170,17 +170,8 @@ export const navRoutes: RouteRecordRaw[] = [
 /**
  * Categories that can be embedded, derived from `navRoutes` rather than listed
  * again — a new category becomes embeddable by existing, not by a second edit.
- *
- * BST and Heap are excluded because they are the only two categories that never
- * call `useUrlState`: an `/embed/bst?seed=…` would accept the param and silently
- * ignore it, which is worse than not resolving at all. Retrofitting URL state to
- * both is queued as a follow-up.
  */
-const NOT_EMBEDDABLE = new Set(['bst', 'heap']);
-
-export const embeddableRoutes: RouteRecordRaw[] = navRoutes.filter(
-  (route) => !NOT_EMBEDDABLE.has(String(route.name)),
-);
+export const embeddableRoutes: RouteRecordRaw[] = navRoutes;
 
 export const routes: RouteRecordRaw[] = [
   // The front door. Deliberately not part of `navRoutes` — it is reached via the

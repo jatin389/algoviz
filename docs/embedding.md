@@ -45,6 +45,8 @@ milliseconds per step.
 | Searching | `#/embed/searching` | `algo`, `size`, `speed`, `seed`, `target` |
 | DP | `#/embed/dp` | `algo`, `in`, `speed`, `seed` |
 | Pathfinding | `#/embed/pathfinding` | `algo`, `speed`, `seed`, `start`, `end` |
+| BST | `#/embed/bst` | `vals`, `speed` |
+| Heap | `#/embed/heap` | `vals`, `mode`, `speed` |
 | Graph | `#/embed/graph` | `algo`, `speed`, `seed`, `start` |
 | Union-Find & MST | `#/embed/mst` | `algo`, `n`, `speed`, `seed`, `start`, `ops` |
 | Hashing | `#/embed/hashing` | `strategy`, `fn`, `cap`, `thr`, `speed`, `seed`, `ops` |
@@ -56,15 +58,15 @@ Note that **hashing and concurrency do not use `algo`** — hashing selects with
 straight through to the category rather than translating them, so these keep
 their own names.
 
+**BST and Heap carry their contents instead of a seed.** `vals` is a comma-separated
+list of whole numbers, inserted in order (`vals=50,30,70`); an empty `vals=` opens
+on an empty structure. `mode=max` makes the heap a max-heap.
+
 A malformed value is ignored rather than fatal: the widget falls back to that
 param's default instead of failing to render.
 
 ## Limits worth knowing
 
-- **BST and Heap have no embed route.** They are the only two categories that do
-  not mirror their state into the URL, so an embed of them could not be
-  configured. `#/embed/bst` redirects to the front door rather than framing a
-  widget whose `?seed=` silently does nothing.
 - **Hand-painted pathfinding walls do not survive a link.** Only the grid's
   start, end and algorithm round-trip; a maze painted by hand is not in the URL.
   A maze generated with *Randomize* is reproducible, since it derives from

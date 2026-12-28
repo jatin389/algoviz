@@ -26,6 +26,7 @@ export const pseudocode: Partial<Record<SortAlgoKey, Pseudocode>> = {
     '    if a[j] > a[j + 1]',
     '      swap a[j] and a[j + 1]',
     '  a[n - 1 - i] is now in its final position',
+    '  if nothing was swapped: stop early',
     'done — array is sorted',
   ],
   selection: [
