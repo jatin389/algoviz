@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/algoviz/preview/claude-narration-accessibility/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/algoviz/preview/claude-narration-accessibility/apple-touch-icon.png" />
+    <link rel="manifest" href="/algoviz/preview/claude-narration-accessibility/site.webmanifest" />
+    <meta name="theme-color" content="#0a0e17" />
+    <!-- The build swaps everything between these two markers for each page's own
+         title and description. See build/sitePages.ts. -->
+    <title>Page not found | AlgoViz</title>
+    <meta name="description" content="Play, pause and step backwards through sorting, searching, pathfinding, graph, dynamic programming, hashing and concurrency algorithms, on data you choose." />
+    <meta name="robots" content="noindex" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="AlgoViz" />
+    <meta property="og:title" content="Page not found | AlgoViz" />
+    <meta property="og:description" content="Play, pause and step backwards through sorting, searching, pathfinding, graph, dynamic programming, hashing and concurrency algorithms, on data you choose." />
+    <meta property="og:image" content="https://jatin389.github.io/algoviz/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!--
+      Apply the theme before first paint. `main.ts` also applies it, but that
+      runs once the module graph has loaded, which is far too late: the themes
+      differ enough (Paper vs Terminal) that the flash would be a visibly
+      different application rather than a slightly wrong shade.
+
+      This deliberately does NOT validate the stored name. An unknown value
+      falls through as-is and simply matches no `[data-theme]` block, so the
+      `:root` defaults render; the theme module then corrects storage a moment
+      later. Duplicating the registry here would only create a second list to
+      keep in sync.
+    -->
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('algoviz-theme');
+          // The key used to hold 'dark'/'light' before themes had names.
+          var name =
+            stored === 'dark' || !stored
+              ? 'midnight'
+              : stored === 'light'
+                ? 'daylight'
+                : stored;
+          document.documentElement.setAttribute('data-theme', name);
+        } catch (e) {
+          /* localStorage unavailable — :root defaults are already correct. */
+        }
+      })();
+    </script>
+    <script type="module" crossorigin src="/algoviz/preview/claude-narration-accessibility/assets/index-0Ozc9Ff5.js"></script>
+    <link rel="stylesheet" crossorigin href="/algoviz/preview/claude-narration-accessibility/assets/index-DNbJZf5y.css">
+  </head>
+  <body>
+    <div id="app"></div>
+  </body>
+</html>

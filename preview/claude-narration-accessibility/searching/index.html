@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/algoviz/preview/claude-narration-accessibility/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/algoviz/preview/claude-narration-accessibility/apple-touch-icon.png" />
+    <link rel="manifest" href="/algoviz/preview/claude-narration-accessibility/site.webmanifest" />
+    <meta name="theme-color" content="#0a0e17" />
+    <!-- The build swaps everything between these two markers for each page's own
+         title and description. See build/sitePages.ts. -->
+    <title>Searching algorithm visualizer | AlgoViz</title>
+    <meta name="description" content="See how linear, binary, jump, interpolation and exponential search look for a value, and count how many checks each one needs." />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href="https://jatin389.github.io/algoviz/searching/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="AlgoViz" />
+    <meta property="og:title" content="Searching algorithm visualizer | AlgoViz" />
+    <meta property="og:description" content="See how linear, binary, jump, interpolation and exponential search look for a value, and count how many checks each one needs." />
+    <meta property="og:url" content="https://jatin389.github.io/algoviz/searching/" />
+    <meta property="og:image" content="https://jatin389.github.io/algoviz/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!--
+      Apply the theme before first paint. `main.ts` also applies it, but that
+      runs once the module graph has loaded, which is far too late: the themes
+      differ enough (Paper vs Terminal) that the flash would be a visibly
+      different application rather than a slightly wrong shade.
+
+      This deliberately does NOT validate the stored name. An unknown value
+      falls through as-is and simply matches no `[data-theme]` block, so the
+      `:root` defaults render; the theme module then corrects storage a moment
+      later. Duplicating the registry here would only create a second list to
+      keep in sync.
+    -->
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('algoviz-theme');
+          // The key used to hold 'dark'/'light' before themes had names.
+          var name =
+            stored === 'dark' || !stored
+              ? 'midnight'
+              : stored === 'light'
+                ? 'daylight'
+                : stored;
+          document.documentElement.setAttribute('data-theme', name);
+        } catch (e) {
+          /* localStorage unavailable — :root defaults are already correct. */
+        }
+      })();
+    </script>
+    <script type="module" crossorigin src="/algoviz/preview/claude-narration-accessibility/assets/index-0Ozc9Ff5.js"></script>
+    <link rel="stylesheet" crossorigin href="/algoviz/preview/claude-narration-accessibility/assets/index-DNbJZf5y.css">
+  </head>
+  <body>
+    <div id="app"></div><noscript><h1>Searching algorithm visualizer</h1><p>See how linear, binary, jump, interpolation and exponential search look for a value, and count how many checks each one needs.</p><p>Searching asks whether a value is in a list and where. Linear search checks every place in turn. The others need a sorted list, and use that order to skip most of it.</p><p>Try the same target with each one. Binary search halves what is left on every check, so even a list twice as long costs it only one more.</p><p>The visualizers need JavaScript to run.</p><ul><li><a href="/algoviz/preview/claude-narration-accessibility/sorting/">Sorting algorithm visualizer</a></li><li><a href="/algoviz/preview/claude-narration-accessibility/searching/">Searching algorithm visualizer</a></li><li><a href="/algoviz/preview/claude-narration-accessibility/dp/">Dynamic programming visualizer</a></li><li><a href="/algoviz/preview/claude-narration-accessibility/pathfinding/">Pathfinding visualizer</a></li><li><a href="/algoviz/preview/claude-narration-accessibility/bst/">Binary search tree visualizer</a></li><li><a href="/algoviz/preview/claude-narration-accessibility/heap/">Binary heap visualizer</a></li><li><a href="/algoviz/preview/claude-narration-accessibility/graph/">Graph traversal visualizer</a></li><li><a href="/algoviz/preview/claude-narration-accessibility/mst/">Union-Find and minimum spanning tree visualizer</a></li><li><a href="/algoviz/preview/claude-narration-accessibility/hashing/">Hash table visualizer</a></li><li><a href="/algoviz/preview/claude-narration-accessibility/concurrency/">Race condition visualizer</a></li><li><a href="/algoviz/preview/claude-narration-accessibility/sandbox/">Algorithm sandbox</a></li></ul></noscript>
+  </body>
+</html>
