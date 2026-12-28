@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/algoviz/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/algoviz/apple-touch-icon.png" />
+    <link rel="manifest" href="/algoviz/site.webmanifest" />
+    <meta name="theme-color" content="#0a0e17" />
+    <!-- The build swaps everything between these two markers for each page's own
+         title and description. See build/sitePages.ts. -->
+    <title>Big O cheat sheet | AlgoViz</title>
+    <meta name="description" content="Time and space complexity of sorting, searching, graph, dynamic programming, tree and hashing algorithms in one table, each with a run you can watch." />
+    <link rel="canonical" href="https://jatin389.github.io/algoviz/cheat-sheet/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="AlgoViz" />
+    <meta property="og:title" content="Big O cheat sheet | AlgoViz" />
+    <meta property="og:description" content="Time and space complexity of sorting, searching, graph, dynamic programming, tree and hashing algorithms in one table, each with a run you can watch." />
+    <meta property="og:url" content="https://jatin389.github.io/algoviz/cheat-sheet/" />
+    <meta property="og:image" content="https://jatin389.github.io/algoviz/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="modulepreload" crossorigin href="/algoviz/assets/CheatSheetView-BA5CWKGS.js" />
+    <link rel="modulepreload" crossorigin href="/algoviz/assets/AvButton.vue_vue_type_script_setup_true_lang-D4NzcTPX.js" />
+    <link rel="modulepreload" crossorigin href="/algoviz/assets/index-Bz-uhGL9.js" />
+    <link rel="modulepreload" crossorigin href="/algoviz/assets/index-ClgxPd7a.js" />
+    <link rel="modulepreload" crossorigin href="/algoviz/assets/index-KUNXuPvt.js" />
+    <link rel="modulepreload" crossorigin href="/algoviz/assets/index-Dnisfvtd.js" />
+    <link rel="modulepreload" crossorigin href="/algoviz/assets/index-BaSLPU0D.js" />
+    <link rel="modulepreload" crossorigin href="/algoviz/assets/index-DNFTRB8Z.js" />
+    <link rel="modulepreload" crossorigin href="/algoviz/assets/index-DNrwxIvJ.js" />
+    <!--
+      Apply the theme before first paint. `main.ts` also applies it, but that
+      runs once the module graph has loaded, which is far too late: the themes
+      differ enough (Paper vs Terminal) that the flash would be a visibly
+      different application rather than a slightly wrong shade.
+
+      This deliberately does NOT validate the stored name. An unknown value
+      falls through as-is and simply matches no `[data-theme]` block, so the
+      `:root` defaults render; the theme module then corrects storage a moment
+      later. Duplicating the registry here would only create a second list to
+      keep in sync.
+    -->
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('algoviz-theme');
+          // The key used to hold 'dark'/'light' before themes had names.
+          var name =
+            stored === 'dark' || !stored
+              ? 'midnight'
+              : stored === 'light'
+                ? 'daylight'
+                : stored;
+          document.documentElement.setAttribute('data-theme', name);
+        } catch (e) {
+          /* localStorage unavailable — :root defaults are already correct. */
+        }
+      })();
+    </script>
+    <script type="module" crossorigin src="/algoviz/assets/index-Cr8BZirY.js"></script>
+    <link rel="stylesheet" crossorigin href="/algoviz/assets/index-hv6xP0u5.css">
+  </head>
+  <body>
+    <div id="app"></div><noscript><h1>Big O cheat sheet</h1><p>Time and space complexity of sorting, searching, graph, dynamic programming, tree and hashing algorithms in one table, each with a run you can watch.</p><p>The visualizers need JavaScript to run.</p><ul><li><a href="/algoviz/sorting/">Sorting algorithm visualizer</a></li><li><a href="/algoviz/searching/">Searching algorithm visualizer</a></li><li><a href="/algoviz/dp/">Dynamic programming visualizer</a></li><li><a href="/algoviz/pathfinding/">Pathfinding visualizer</a></li><li><a href="/algoviz/bst/">Binary search tree visualizer</a></li><li><a href="/algoviz/heap/">Binary heap visualizer</a></li><li><a href="/algoviz/graph/">Graph traversal visualizer</a></li><li><a href="/algoviz/mst/">Union-Find and minimum spanning tree visualizer</a></li><li><a href="/algoviz/hashing/">Hash table visualizer</a></li><li><a href="/algoviz/concurrency/">Race condition visualizer</a></li><li><a href="/algoviz/sandbox/">Algorithm sandbox</a></li></ul></noscript>
+  </body>
+</html>
