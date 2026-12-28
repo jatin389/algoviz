@@ -195,6 +195,71 @@
     --av-tone-rejected: 159 121 142;
     --av-tone-rejected-soft: 255 224 242;
     --av-tone-rejected-ink: 99 65 84;
+    /* `blocked` is a wall: it reads as solid because it is DARKER than the
+       grid it sits in, so it cannot also clear 3:1 against it. Its non-text
+       contrast comes from the stroke every blocked mark carries. */
+    --av-tone-blocked: 30 38 52;
+    --av-tone-blocked-soft: 214 219 227;
+    --av-tone-blocked-ink: 30 38 52;
+  }
+
+  /* ===================== NEON (dark) ===================== */
+  /* Base is #08080C, not #000: on OLED a glow against pure black smears
+     during motion, and every mark in this app moves every frame. A near-black
+     with a faint violet cast gives the bloom something to sit on. One acid
+     accent, not the cyan+magenta pair — that pairing IS the cliché. */
+  [data-theme='neon'] {
+    color-scheme: dark;
+    --av-canvas: 8 8 12;
+    --av-surface: 18 18 28;
+    --av-surface-alt: 12 12 19;
+    --av-surface-raised: 28 28 42;
+    --av-line: 40 40 58;
+    --av-line-strong: 96 96 130;
+    --av-ink: 230 230 242;
+    --av-ink-muted: 154 154 184;
+    --av-ink-faint: 122 122 152;
+    --av-ink-inverse: 8 8 12;
+    --av-accent: 77 240 196;
+    --av-accent-alt: 46 208 190;
+    --av-accent-soft: 12 42 38;
+    --av-accent-ink: 4 20 16;
+    --av-ok: 77 240 196;
+    --av-ok-soft: 0 51 37;
+    --av-ok-ink: 91 227 190;
+    --av-warn: 204 147 19;
+    --av-warn-soft: 59 36 0;
+    --av-warn-ink: 243 189 92;
+    --av-danger: 255 164 164;
+    --av-danger-soft: 69 24 26;
+    --av-danger-ink: 255 164 164;
+    --av-glow-color: 77 240 196;
+    --av-glow-sm:
+      0 0 0 1px rgb(var(--av-glow-color) / 0.45), 0 0 8px -2px rgb(var(--av-glow-color) / 0.5);
+    --av-glow-lg:
+      0 0 0 1px rgb(var(--av-glow-color) / 0.7), 0 0 22px -6px rgb(var(--av-glow-color) / 0.55),
+      0 0 60px -22px rgb(var(--av-glow-color) / 0.35);
+    --av-shadow-color: rgb(0 0 0 / 0.55);
+    --av-shadow-strong: rgb(0 0 0 / 0.8);
+
+    --av-tone-active: 197 0 49;
+    --av-tone-active-soft: 69 24 26;
+    --av-tone-active-ink: 255 164 164;
+    --av-tone-trace: 124 80 253;
+    --av-tone-trace-soft: 40 34 73;
+    --av-tone-trace-ink: 195 185 255;
+    --av-tone-idle: 119 134 165;
+    --av-tone-idle-soft: 29 40 66;
+    --av-tone-idle-ink: 184 200 233;
+    --av-tone-probe: 204 147 19;
+    --av-tone-probe-soft: 59 36 0;
+    --av-tone-probe-ink: 243 189 92;
+    --av-tone-settled: 53 245 200;
+    --av-tone-settled-soft: 0 51 37;
+    --av-tone-settled-ink: 91 227 190;
+    --av-tone-rejected: 134 88 114;
+    --av-tone-rejected-soft: 64 25 49;
+    --av-tone-rejected-ink: 234 182 210;
     /* `blocked` is a wall. On a floor this dark a darker wall disappears, so
        here it is a lighter grey block, 3:1 or better against the floor. */
     --av-tone-blocked: 98 98 122;
