@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { RouterLink, RouterView } from 'vue-router';
+import { nextTick, ref, watch } from 'vue';
+import { RouterLink, RouterView, useRoute } from 'vue-router';
 import { navRoutes } from '@/router';
 import { useIsEmbed } from '@/composables/useIsEmbed';
 import ThemePicker from './components/ThemePicker.vue';
@@ -8,6 +9,22 @@ import ThemePicker from './components/ThemePicker.vue';
 // use for our header, tab bar or footer, and the host supplies the surrounding
 // layout.
 const isEmbed = useIsEmbed();
+const route = useRoute();
+
+// The category row scrolls sideways on a phone, and eleven tabs do not fit.
+// Without this, opening Sandbox leaves the row parked at Sorting with no tab
+// looking current.
+const tabs = ref<HTMLElement | null>(null);
+watch(
+  () => route.path,
+  async () => {
+    await nextTick();
+    const active = tabs.value?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!active || !tabs.value) return;
+    tabs.value.scrollLeft = active.offsetLeft - (tabs.value.clientWidth - active.offsetWidth) / 2;
+  },
+  { immediate: true },
+);
 
 // Each route is a fully self-contained view with its own composable/state —
 // switching tabs never mixes state between them, and a view is only mounted
@@ -27,7 +44,7 @@ const isEmbed = useIsEmbed();
          column. -->
     <header v-if="!isEmbed" class="border-b border-line">
       <div
-        class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6 sm:py-4"
+        class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 sm:py-4"
       >
         <RouterLink to="/" class="group flex items-baseline gap-2.5">
           <!-- Wordmark, not a gradient tile. A rounded square holding a generic
@@ -37,7 +54,7 @@ const isEmbed = useIsEmbed();
           <span class="font-display text-xl font-extrabold tracking-tight text-ink sm:text-2xl"
             >AlgoViz</span
           >
-          <span aria-hidden="true" class="h-4 w-px bg-line-strong" />
+          <span aria-hidden="true" class="hidden h-4 w-px bg-line-strong sm:block" />
           <span class="hidden text-2xs uppercase text-ink-faint sm:inline">
             Algorithm Visualizer
           </span>
@@ -52,19 +69,19 @@ const isEmbed = useIsEmbed();
          read as current. A single scrollable row with a rule under the active
          tab gives the same information with one loud element instead of twelve. -->
     <nav v-if="!isEmbed" class="border-b border-line" aria-label="Categories">
-      <div class="mx-auto max-w-6xl px-4 sm:px-6">
-        <ul class="-mb-px flex gap-1 overflow-x-auto">
-          <li v-for="route in navRoutes" :key="route.path" class="shrink-0">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6">
+        <ul ref="tabs" class="av-tabs relative -mb-px flex gap-1 overflow-x-auto">
+          <li v-for="tab in navRoutes" :key="tab.path" class="shrink-0">
             <RouterLink
-              :to="route.path"
+              :to="tab.path"
               class="block whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-semibold transition-colors"
               :class="
-                $route.path === route.path
+                route.path === tab.path
                   ? 'border-accent text-accent'
                   : 'border-transparent text-ink-muted hover:border-line-strong hover:text-ink'
               "
             >
-              {{ route.meta?.label }}
+              {{ tab.meta?.label }}
             </RouterLink>
           </li>
         </ul>
@@ -73,7 +90,10 @@ const isEmbed = useIsEmbed();
 
     <!-- Embedded, the iframe sets the box: no centering, no max width, and only
          enough padding to keep the visualizer off the frame edge. -->
-    <main :class="isEmbed ? 'p-3' : 'mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8'">
+    <main :class="isEmbed ? 'p-3' : 'mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-6'">
+      <!-- Every panel heading is an h2, so the page needs the h1 above them. The
+           landing page writes its own. -->
+      <h1 v-if="route.name !== 'landing'" class="sr-only">{{ route.meta.label }} visualizer</h1>
       <RouterView />
 
       <footer v-if="!isEmbed" class="mt-10 border-t border-line pt-5 text-xs text-ink-faint">

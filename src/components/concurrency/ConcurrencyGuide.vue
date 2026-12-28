@@ -10,15 +10,16 @@ import AvExplainer from '@/components/ui/AvExplainer.vue';
 
 <template>
   <AvExplainer
+    remember-as="concurrency"
     title="How to read this"
     summary="Same code, different orderings. Some orderings are buggy — this finds which."
     start-open
   >
     <p class="mb-3 text-ink-muted">
-      Two threads run at the same time, so their instructions can land in many different orders.
-      The code never changes; only the <em>ordering</em> does. Most concurrency bugs are orderings
-      that happen to be rare — which is exactly why they survive testing and surface in
-      production. This page enumerates the orderings instead of waiting to get unlucky.
+      Two threads run at the same time, so their instructions can land in many different orders. The
+      code never changes; only the <em>ordering</em> does. Most concurrency bugs are orderings that
+      happen to be rare — which is exactly why they survive testing and surface in production. This
+      page enumerates the orderings instead of waiting to get unlucky.
     </p>
 
     <h3 class="mb-2 text-xs font-semibold uppercase tracking-wider text-ink-faint">
@@ -31,8 +32,7 @@ import AvExplainer from '@/components/ui/AvExplainer.vue';
       <code class="font-mono text-xs">ABABAB</code> is strict alternation, and
       <code class="font-mono text-xs">AAABBB</code> is T0 finishing completely before T1 starts.
       <span class="font-semibold text-danger">Chips that break the invariant are marked</span>;
-      click any chip to load it, and playback jumps straight to the step where it first goes
-      wrong.
+      click any chip to load it, and playback jumps straight to the step where it first goes wrong.
     </p>
 
     <h3 class="mb-2 text-xs font-semibold uppercase tracking-wider text-ink-faint">
@@ -46,10 +46,10 @@ import AvExplainer from '@/components/ui/AvExplainer.vue';
         thread finishes first are safe.
       </li>
       <li>
-        <b>Mutex violation.</b> Checking whether a lock is free and taking it are separate steps,
-        so both threads can see it free and both walk in. Watch for two lanes showing
-        <em>in critical section</em> at once — and note the state looks perfectly fine again by
-        the last step, which is why this bug is so hard to catch after the fact.
+        <b>Mutex violation.</b> Checking whether a lock is free and taking it are separate steps, so
+        both threads can see it free and both walk in. Watch for two lanes showing
+        <em>in critical section</em> at once — and note the state looks perfectly fine again by the
+        last step, which is why this bug is so hard to catch after the fact.
       </li>
     </ul>
 
@@ -57,15 +57,15 @@ import AvExplainer from '@/components/ui/AvExplainer.vue';
       “Checked all” vs “sampled”
     </h3>
     <p class="mb-2 text-ink-muted">
-      The number of orderings explodes as threads and instructions grow — two threads of three
-      steps is 20, but five threads of four is over 300 billion. When the total is small enough,
-      every single ordering is executed and checked, and the panel says
+      The number of orderings explodes as threads and instructions grow — two threads of three steps
+      is 20, but five threads of four is over 300 billion. When the total is small enough, every
+      single ordering is executed and checked, and the panel says
       <b>checked all N</b>. When it is not, orderings are sampled instead and the panel says so.
       Both scenarios here are small enough to check exhaustively, so nothing is being missed.
     </p>
     <p class="text-ink-faint">
-      The seed only matters in sampled mode, where it decides which orderings get drawn. Sharing
-      the URL reproduces the exact interleaving you are looking at.
+      The seed only matters in sampled mode, where it decides which orderings get drawn. Sharing the
+      URL reproduces the exact interleaving you are looking at.
     </p>
   </AvExplainer>
 </template>

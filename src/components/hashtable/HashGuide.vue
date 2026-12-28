@@ -11,6 +11,7 @@ import AvExplainer from '@/components/ui/AvExplainer.vue';
 
 <template>
   <AvExplainer
+    remember-as="hashing"
     title="How to read this"
     summary="A hash sends every key to one bucket. The interesting part is what happens when two land on the same one."
     start-open
@@ -47,11 +48,11 @@ import AvExplainer from '@/components/ui/AvExplainer.vue';
       <b>Linear probing</b> tries the next slot along, so collisions form contiguous runs, and every
       run is a bigger target for the next key — a cluster grows itself. That is
       <em>primary clustering</em>. <b>Quadratic probing</b> jumps k(k+1)/2 slots on the k-th probe,
-      which scatters the runs; but two keys with the same home slot still follow the identical
-      jump sequence, which is <em>secondary clustering</em>. <b>Double hashing</b> derives the stride
+      which scatters the runs; but two keys with the same home slot still follow the identical jump
+      sequence, which is <em>secondary clustering</em>. <b>Double hashing</b> derives the stride
       from a second hash of the key, so even keys that collide at home diverge immediately. Load the
-      weak hash function, force a collision, and switch between the three: the badges show the
-      probe order, and the clusters are visible.
+      weak hash function, force a collision, and switch between the three: the badges show the probe
+      order, and the clusters are visible.
     </p>
 
     <h3 class="mb-2 text-xs font-semibold uppercase tracking-wider text-ink-faint">
@@ -61,10 +62,10 @@ import AvExplainer from '@/components/ui/AvExplainer.vue';
       The load factor α = keys / slots is what the cost actually depends on — not the number of
       keys. Chaining costs about 1 + α. Open addressing costs about 1/(1 − α), which is 2 probes at
       half full, 10 at 90%, and unbounded as the table fills. That is why the table grows: once α
-      crosses the threshold, the capacity doubles and <em>every key is rehashed</em>, because a key's
-      slot is a function of the capacity it was inserted under. Watch the rehash step through key by
-      key — most of them move. Each individual resize is O(n), but it only happens after n more
-      inserts, so the amortized cost per insert stays constant.
+      crosses the threshold, the capacity doubles and <em>every key is rehashed</em>, because a
+      key's slot is a function of the capacity it was inserted under. Watch the rehash step through
+      key by key — most of them move. Each individual resize is O(n), but it only happens after n
+      more inserts, so the amortized cost per insert stays constant.
     </p>
 
     <h3 class="mb-2 text-xs font-semibold uppercase tracking-wider text-ink-faint">
@@ -75,9 +76,9 @@ import AvExplainer from '@/components/ui/AvExplainer.vue';
       miss cheap. So emptying a slot on delete would cut every probe sequence that ran through it,
       and any key stored further along its own sequence would become invisible while still sitting
       in the table. Instead the slot is marked
-      <span class="font-mono text-tone-rejected-ink">✕ deleted</span>: searches walk
-      straight past it, and a later insert may reuse it. Delete a key from the middle of a cluster
-      and search for one after it — the tombstone is what makes the lookup still succeed.
+      <span class="font-mono text-tone-rejected-ink">✕ deleted</span>: searches walk straight past
+      it, and a later insert may reuse it. Delete a key from the middle of a cluster and search for
+      one after it — the tombstone is what makes the lookup still succeed.
     </p>
     <p class="text-ink-faint">
       Tombstones are not free: they hold no key but still cost a probe, so they count toward the

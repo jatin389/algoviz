@@ -6,16 +6,16 @@
 // a snapshot needs — and every one of those is a hard requirement that fails
 // with an error rather than degrading.
 
-import {
-  MAX_SANDBOX_STEPS,
-  MAX_SANDBOX_ARRAY_LENGTH,
-  SANDBOX_SIZE_MAX,
-} from '@/sandbox/contract';
+import { MAX_SANDBOX_STEPS, MAX_SANDBOX_ARRAY_LENGTH, SANDBOX_SIZE_MAX } from '@/sandbox/contract';
 import AvExplainer from '@/components/ui/AvExplainer.vue';
 
 const fields: { name: string; type: string; note: string }[] = [
   { name: 'array', type: 'number[]', note: 'Required. The values as they stand right now.' },
-  { name: 'comparing', type: 'number[]', note: 'Indices to mark as being compared. Defaults to none.' },
+  {
+    name: 'comparing',
+    type: 'number[]',
+    note: 'Indices to mark as being compared. Defaults to none.',
+  },
   { name: 'swapping', type: 'number[]', note: 'Indices to mark as swapping.' },
   { name: 'sorted', type: 'number[]', note: 'Indices to mark as sorted — settled for good.' },
   { name: 'comparisons', type: 'number', note: 'Shown in Stats. Your own running count.' },
@@ -26,6 +26,7 @@ const fields: { name: string; type: string; note: string }[] = [
 
 <template>
   <AvExplainer
+    remember-as="sandbox"
     title="How this works"
     summary="Write a generator, yield a snapshot per frame. Read this first — the shape is strict."
     start-open
@@ -65,11 +66,7 @@ function* run(input) {
     <div class="mb-4 overflow-x-auto">
       <table class="w-full border-collapse text-left text-xs">
         <tbody>
-          <tr
-            v-for="field in fields"
-            :key="field.name"
-            class="border-b border-line last:border-0"
-          >
+          <tr v-for="field in fields" :key="field.name" class="border-b border-line last:border-0">
             <td class="py-1.5 pr-3 font-mono font-semibold text-ink">
               {{ field.name }}
             </td>
@@ -109,9 +106,9 @@ function* run(input) {
       Why it is safe to run a link someone sent you
     </h3>
     <p class="mb-2 text-ink-muted">
-      Code executes inside an isolated frame with no access to this page — not its DOM, its
-      storage, or its cookies — and on a separate thread, so even an infinite loop cannot freeze
-      the tab. A run that stops responding is terminated automatically.
+      Code executes inside an isolated frame with no access to this page — not its DOM, its storage,
+      or its cookies — and on a separate thread, so even an infinite loop cannot freeze the tab. A
+      run that stops responding is terminated automatically.
     </p>
     <p class="text-ink-faint">
       One honest limitation: isolation stops shared code touching <em>this app</em>, but it can

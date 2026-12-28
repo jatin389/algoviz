@@ -13,6 +13,7 @@ import AvExplainer from '@/components/ui/AvExplainer.vue';
 
 <template>
   <AvExplainer
+    remember-as="dp"
     title="How to read this"
     summary="Every cell is a smaller version of the same question, answered once and reused."
     start-open
@@ -31,12 +32,12 @@ import AvExplainer from '@/components/ui/AvExplainer.vue';
     </h3>
     <p class="mb-3 text-ink-muted">
       The <span class="font-semibold text-tone-active-ink">cell being computed right now</span> is
-      highlighted. The <span class="font-semibold text-tone-trace-ink">cells its recurrence
-      read</span> are highlighted too, and an arrow runs from each of them into it. Where the
-      recurrence has to <em>choose</em> — take the item or skip it, insert or delete or substitute
-      — the <span class="font-semibold text-tone-active-ink">chosen branch</span> is drawn thicker,
-      and the others stay thin. That thicker arrow is the decision the traceback will later follow
-      back.
+      highlighted. The
+      <span class="font-semibold text-tone-trace-ink">cells its recurrence read</span> are
+      highlighted too, and an arrow runs from each of them into it. Where the recurrence has to
+      <em>choose</em> — take the item or skip it, insert or delete or substitute — the
+      <span class="font-semibold text-tone-active-ink">chosen branch</span> is drawn thicker, and
+      the others stay thin. That thicker arrow is the decision the traceback will later follow back.
     </p>
     <p class="mb-3 text-ink-muted">
       Hover any cell — filled or not, at any point in the run — to see the arrows for

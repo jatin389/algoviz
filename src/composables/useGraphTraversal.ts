@@ -142,6 +142,13 @@ export function useGraphTraversal() {
     startId.value = id;
   }
 
+  /** A different graph. `generate()` alone rebuilds the one the seed already describes. */
+  function randomizeSeed() {
+    if (!player.canEdit.value) return;
+    seed.value = randomSeed();
+    generate();
+  }
+
   // Hydrate from the URL BEFORE the initial generate(): a shared seed must be
   // in place before the first graph is built, or the link reproduces the
   // wrong graph.
@@ -181,6 +188,7 @@ export function useGraphTraversal() {
     canStepForward: player.canStepForward,
     // controls
     generate,
+    randomizeSeed,
     setStart,
     run: player.run,
     pause: player.pause,

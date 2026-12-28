@@ -41,7 +41,7 @@ function label(schedule: number[]) {
   <AvPanel title="Interleavings">
     <p class="mb-3 text-xs text-ink-muted">{{ summary }}</p>
 
-    <div class="flex max-h-52 flex-wrap gap-1.5 overflow-y-auto" role="listbox">
+    <div class="-m-1 flex max-h-52 flex-wrap gap-1.5 overflow-y-auto p-1" role="listbox">
       <button
         v-for="outcome in shown"
         :key="outcome.schedule.join(',')"

@@ -106,6 +106,8 @@ That callback, `applyStep`, **must be idempotent and absolute** — it is called
 
 `useBST` and `useHeap` keep their own simpler driver: they animate a single operation per command, never pause, and their `reset()` destroys the structure rather than rewinding a run. They share only `useStepDelay`.
 
+**`AvWorkbench` is the shared page shape.** It has five slots in reading order: `stage` (the picture), `transport` (the playback bar), `readout` (the numbers), `setup` (what you can change) and `details` (what explains it). On a wide screen `setup` is a column on the left. On a phone everything is one column in that order, with the transport pinned while you scroll. A new category fills the slots and gets both layouts.
+
 Every category is a **self-contained view** (`src/views/*.vue`) with no props and no shared state with any other category. `<RouterView>` has no `<KeepAlive>`, so switching tabs unmounts the previous view outright — which is what disposes its timers and re-reads its configuration from the URL.
 
 ```
@@ -134,7 +136,9 @@ src/
 │   ├── useSorter.ts, useSearcher.ts, usePathfinder.ts
 │   ├── useBST.ts, useHeap.ts, useGraphTraversal.ts
 │   ├── useDp.ts, useMst.ts, useHashTable.ts
-│   ├── useTheme.ts          # shared dark/light mode
+│   ├── usePairedPlayback.ts # one transport driving two players, for compare
+│   ├── usePlaybackKeys.ts   # Space and arrow keys
+│   ├── useTheme.ts          # which of the eight themes is on
 │   └── useAudioCues.ts      # persisted audio on/off + volume singleton
 ├── utils/
 │   ├── rng.ts               # seeded mulberry32; the app's only entropy source
@@ -143,8 +147,11 @@ src/
 │   ├── ui/                  # AvPanel, AvButton, AvSlider, AvTextField, AvStatCell,
 │   │                        # AvAlgorithmSelector, AvExplainer, AvStatGrid,
 │   │                        # AvStepInspector, AvLegend
-│   ├── ControlsPanel.vue, PlaybackScrubber.vue, CodePanel.vue, DatasetPanel.vue
-│   ├── BarChart.vue, StatsDisplay.vue, ThemeToggle.vue
+│   │                        # AvWorkbench (the shared page shape), AvIcon
+│   ├── TransportBar.vue     # play, step, scrub and speed for every category
+│   ├── ControlsPanel.vue, CodePanel.vue, DatasetPanel.vue
+│   ├── StatsDisplay.vue, ThemePicker.vue
+│   ├── landing/, sorting/   # home page pieces; the sort stage and its skins
 │   └── search/, pathfinding/, datastructures/, graph/,   # per-category components
 │       dp/, dsu/, hashtable/, concurrency/, sandbox/
 ├── views/                   # one self-contained view per category

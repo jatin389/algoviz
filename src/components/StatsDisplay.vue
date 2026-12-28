@@ -11,6 +11,8 @@ const props = defineProps<{
   steps: number;
   elapsedMs: number;
   status: AlgoStatus;
+  /** Two columns at every width, for a panel that only has half the page. */
+  compact?: boolean;
 }>();
 
 const elapsedLabel = computed(() => `${(props.elapsedMs / 1000).toFixed(2)}s`);
@@ -32,7 +34,7 @@ const cells = computed(() => [
       <AvStatusPill :status="status" :label="statusLabel" />
     </template>
 
-    <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+    <div class="grid grid-cols-2 gap-2" :class="compact ? '' : 'sm:grid-cols-4'">
       <AvStatCell v-for="cell in cells" :key="cell.label" :label="cell.label" :value="cell.value" />
     </div>
   </AvPanel>

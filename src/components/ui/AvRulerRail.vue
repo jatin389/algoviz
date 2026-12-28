@@ -49,7 +49,7 @@ const ticks = computed(() =>
 </script>
 
 <template>
-  <div v-if="visible" class="mt-1 select-none" aria-hidden="true">
+  <div v-if="visible" class="mt-1 select-none px-3" aria-hidden="true">
     <div class="flex items-start gap-[2px] sm:gap-1">
       <div v-for="tick in ticks" :key="tick.index" class="flex flex-1 flex-col items-center">
         <span

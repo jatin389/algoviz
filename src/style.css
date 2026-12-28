@@ -235,10 +235,10 @@
     --av-danger-soft: 69 24 26;
     --av-danger-ink: 255 164 164;
     --av-glow-color: 77 240 196;
-    --av-glow-sm: 0 0 0 1px rgb(var(--av-glow-color) / 0.45),
-      0 0 8px -2px rgb(var(--av-glow-color) / 0.5);
-    --av-glow-lg: 0 0 0 1px rgb(var(--av-glow-color) / 0.7),
-      0 0 22px -6px rgb(var(--av-glow-color) / 0.55),
+    --av-glow-sm:
+      0 0 0 1px rgb(var(--av-glow-color) / 0.45), 0 0 8px -2px rgb(var(--av-glow-color) / 0.5);
+    --av-glow-lg:
+      0 0 0 1px rgb(var(--av-glow-color) / 0.7), 0 0 22px -6px rgb(var(--av-glow-color) / 0.55),
       0 0 60px -22px rgb(var(--av-glow-color) / 0.35);
     --av-shadow-color: rgb(0 0 0 / 0.55);
     --av-shadow-strong: rgb(0 0 0 / 0.8);
@@ -392,7 +392,6 @@
     --av-tone-blocked: 4 5 6;
     --av-tone-blocked-soft: 18 20 23;
     --av-tone-blocked-ink: 150 158 171;
-
 
     /* Persistent states get texture; transient ones stay flat and rely on
        stroke + motion, so a moving mark never carries a crawling pattern. */
@@ -637,6 +636,32 @@
      read as deliberate and let each theme actually look like itself. */
   .av-card {
     @apply rounded-2xl border border-line bg-surface shadow-sm;
+  }
+
+  /* The category row. Its scrollbar sat on top of the active tab's underline;
+     the faded edge is what says there is more to the side. */
+  .av-tabs {
+    scrollbar-width: none;
+    mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+  }
+  .av-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  @media (min-width: 1024px) {
+    .av-tabs {
+      mask-image: none;
+    }
+  }
+
+  /* The box a category draws into. Tall enough to read, and always short enough
+     that the transport bar under it is on the same screen. */
+  .av-stage {
+    height: clamp(260px, 46vh, 520px);
+  }
+  @media (max-width: 639px) {
+    .av-stage-compact {
+      height: 180px;
+    }
   }
 
   /* A data mark — bar, cell, node. Colour themes leave the pattern and stroke

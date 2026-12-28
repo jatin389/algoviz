@@ -1,28 +1,18 @@
 <script setup lang="ts">
-import type { AlgoStatus } from '@/types';
 import { scenarios } from '@/concurrency/scenarios';
 import type { ScenarioKey } from '@/concurrency/scenarios';
 import AvPanel from '@/components/ui/AvPanel.vue';
 import AvButton from '@/components/ui/AvButton.vue';
-import AvSlider from '@/components/ui/AvSlider.vue';
 import AvTextField from '@/components/ui/AvTextField.vue';
 
 defineProps<{
-  status: AlgoStatus;
   canEdit: boolean;
-  isRunning: boolean;
-  isPaused: boolean;
-  hasSchedule: boolean;
   seed: number;
 }>();
 
 const scenarioKey = defineModel<ScenarioKey>('scenario', { required: true });
-const speed = defineModel<number>('speed', { required: true });
 
 const emit = defineEmits<{
-  run: [];
-  pause: [];
-  reset: [];
   randomize: [];
   'update:seed': [value: number];
 }>();
@@ -58,16 +48,7 @@ function onSeedInput(value: string) {
       {{ scenarios[scenarioKey].bug }}
     </p>
 
-    <div class="mt-4 grid grid-cols-2 gap-2">
-      <AvButton v-if="isRunning" variant="warning" @click="emit('pause')">❚❚ Pause</AvButton>
-      <AvButton v-else variant="primary" :disabled="!hasSchedule" @click="emit('run')">
-        {{ isPaused ? '▶ Resume' : '▶ Play' }}
-      </AvButton>
-      <AvButton variant="neutral" :disabled="!hasSchedule" @click="emit('reset')">Reset</AvButton>
-    </div>
-
     <div class="mt-4 flex flex-col gap-3">
-      <AvSlider v-model="speed" label="Speed" :min="1" :max="100" suffix="%" />
       <AvTextField
         label="Seed"
         monospace

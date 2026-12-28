@@ -36,6 +36,8 @@ const props = withDefaults(
     /** The second chart in compare mode hides it, so the legend appears once. */
     showLegend?: boolean;
     skin?: SortSkinKey;
+    /** Half-height on a phone, where compare mode stacks two of these. */
+    compact?: boolean;
   }>(),
   {
     comparing: () => [],
@@ -45,6 +47,7 @@ const props = withDefaults(
     title: 'Visualization',
     showLegend: true,
     skin: DEFAULT_SKIN,
+    compact: false,
   },
 );
 
@@ -101,13 +104,18 @@ const stepDescription = computed(() => {
 </script>
 
 <template>
-  <AvPanel class="flex h-full flex-col">
+  <AvPanel>
     <div class="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2">
       <h2 class="text-xs font-semibold uppercase tracking-wider text-ink-faint">{{ title }}</h2>
       <AvLegend v-if="showLegend" :items="LEGEND" />
     </div>
 
-    <div role="img" :aria-label="stepDescription" class="flex flex-1 flex-col">
+    <div
+      role="img"
+      :aria-label="stepDescription"
+      class="av-stage flex flex-col"
+      :class="compact ? 'av-stage-compact' : ''"
+    >
       <component
         :is="activeSkin.component"
         :items="items"

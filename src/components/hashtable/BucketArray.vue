@@ -58,7 +58,6 @@ const props = withDefaults(
 // own comment on the tombstone pill). `rejected`'s "considered and
 // discarded, a past decision" is what a deleted entry actually is.
 const LEGEND = toneLegend([
-  { tone: 'probe', label: 'probing now' },
   { tone: 'probe', label: 'probed' },
   { tone: 'rejected', label: 'tombstone' },
   { tone: 'idle', label: 'empty' },
@@ -108,20 +107,20 @@ function rowClass(index: number): string {
 </script>
 
 <template>
-  <AvPanel title="Buckets" class="flex h-full flex-col">
+  <AvPanel title="Buckets">
     <template #header>
       <div class="flex flex-wrap items-center gap-3 text-xs text-ink-muted">
         <span class="flex items-center gap-1.5"
           ><i class="h-3 w-3 rounded-mark bg-accent" />home slot</span
         >
+        <AvLegend :items="LEGEND" />
       </div>
-      <AvLegend :items="LEGEND" />
     </template>
 
     <!-- A scroll container, never a shrink: at capacity 64 the rows must stay
          the same readable size they are at capacity 8, because the thing being
          compared across capacities is how crowded the table looks. -->
-    <div class="max-h-[32rem] flex-1 overflow-y-auto pr-1">
+    <div class="max-h-[max(18rem,50vh)] overflow-y-auto pr-1">
       <ol class="space-y-1">
         <li
           v-for="(bucket, index) in buckets"
@@ -159,7 +158,11 @@ function rowClass(index: number): string {
               data-role="entry"
               :data-key="entry.key"
               :data-link-state="
-                isResolved(entry.key) ? 'resolved' : isCursorLink(index, position) ? 'cursor' : undefined
+                isResolved(entry.key)
+                  ? 'resolved'
+                  : isCursorLink(index, position)
+                    ? 'cursor'
+                    : undefined
               "
               class="inline-flex max-w-full items-center gap-1 truncate rounded-full border px-2 py-0.5 font-mono text-xs"
               :class="

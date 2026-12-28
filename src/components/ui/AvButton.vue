@@ -11,7 +11,8 @@ import { computed } from 'vue';
 // conflict resolution because layout and color never collide here.
 
 /** The visual roles the app actually uses. */
-type Variant = 'primary' | 'warning' | 'danger' | 'neutral' | 'quiet' | 'selector' | 'toggle';
+type Variant =
+  'primary' | 'warning' | 'danger' | 'neutral' | 'quiet' | 'icon' | 'selector' | 'toggle';
 
 /** Variants that render a solid filled pill and share a common shape. */
 type SolidVariant = 'primary' | 'warning' | 'danger' | 'neutral';
@@ -67,6 +68,11 @@ const SEGMENTED: Record<SegmentedVariant, { base: string; on: string; off: strin
 const QUIET =
   'rounded-xl bg-surface-alt px-3 py-2 text-xs font-semibold text-ink-muted transition-all hover:bg-surface-raised hover:text-ink disabled:cursor-not-allowed disabled:opacity-50';
 
+// Square and 44px, the smallest comfortable touch target. The label has to come
+// in as `aria-label`, since there is no text to name the button.
+const ICON =
+  'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-surface-alt text-ink transition-all hover:bg-surface-raised active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40';
+
 const isSegmented = computed(() => props.variant === 'selector' || props.variant === 'toggle');
 
 const classes = computed(() => {
@@ -76,6 +82,7 @@ const classes = computed(() => {
     return [style.base, props.active ? style.on : style.off];
   }
   if (variant === 'quiet') return QUIET;
+  if (variant === 'icon') return ICON;
   return [SOLID, SOLID_VARIANTS[variant], SOLID_HOVER_LIFT[variant]];
 });
 

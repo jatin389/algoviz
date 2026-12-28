@@ -6,7 +6,8 @@ import CodeEditor from '@/components/sandbox/CodeEditor.vue';
 import SandboxGuide from '@/components/sandbox/SandboxGuide.vue';
 import SandboxControls from '@/components/sandbox/SandboxControls.vue';
 import SandboxStatus from '@/components/sandbox/SandboxStatus.vue';
-import PlaybackScrubber from '@/components/PlaybackScrubber.vue';
+import AvWorkbench from '@/components/ui/AvWorkbench.vue';
+import TransportBar from '@/components/TransportBar.vue';
 import SortStage from '@/components/sorting/SortStage.vue';
 import StatsDisplay from '@/components/StatsDisplay.vue';
 
@@ -31,70 +32,26 @@ onMounted(() => {
   if (sandbox.fromSharedLink) sandbox.execute();
 });
 
+// Before anything has been collected, Run means "execute the code". After that
+// it replays the steps, and "Run in sandbox" beside the editor executes again.
+const playback = {
+  ...sandbox,
+  canStepForward: computed(() => sandbox.stepsCollected.value > 0 && sandbox.canStepForward.value),
+  run: () => {
+    if (sandbox.stepsCollected.value > 0) sandbox.run();
+    else sandbox.execute();
+  },
+};
+
 const elapsed = computed(() => sandbox.lastRun.value?.elapsedMs ?? null);
 const rejected = computed(() => sandbox.lastRun.value?.rejected ?? 0);
 const firstRejectReason = computed(() => sandbox.lastRun.value?.firstRejectReason ?? null);
 </script>
 
 <template>
-  <div class="grid gap-4 lg:grid-cols-[minmax(0,420px)_1fr]">
-    <!-- Left column -->
-    <div class="flex flex-col gap-4">
-      <SandboxGuide v-if="!isEmbed" />
-      <CodeEditor v-model="sandbox.source.value" :disabled="sandbox.phase.value === 'executing'" />
-      <SandboxControls
-        v-model:size="sandbox.size.value"
-        v-model:speed="sandbox.speed.value"
-        :status="sandbox.status.value"
-        :executing="sandbox.phase.value === 'executing'"
-        :can-edit="sandbox.canEdit.value"
-        :is-running="sandbox.isRunning.value"
-        :is-paused="sandbox.isPaused.value"
-        :has-tape="sandbox.stepsCollected.value > 0"
-        :seed="sandbox.seed.value"
-        @execute="sandbox.execute()"
-        @cancel="sandbox.cancel()"
-        @run="sandbox.run()"
-        @pause="sandbox.pause()"
-        @reset="sandbox.reset()"
-        @randomize="sandbox.randomizeSeed()"
-        @reset-source="sandbox.resetSource()"
-        @update:seed="sandbox.seed.value = $event"
-      />
-      <PlaybackScrubber
-        :cursor="sandbox.cursor.value"
-        :buffered-count="sandbox.bufferedCount.value"
-        :fully-buffered="sandbox.fullyBuffered.value"
-        :can-step-back="sandbox.canStepBack.value"
-        :can-step-forward="sandbox.canStepForward.value"
-        @seek="sandbox.seek($event)"
-        @step-back="sandbox.stepBack()"
-        @step-forward="sandbox.stepForward()"
-        @skip-to-end="sandbox.skipToEnd()"
-      />
-    </div>
-
-    <!-- Right column -->
-    <div class="flex flex-col gap-4">
-      <SandboxStatus
-        :phase="sandbox.phase.value"
-        :error="sandbox.error.value"
-        :stop-label="sandbox.stopLabel.value"
-        :steps-collected="sandbox.stepsCollected.value"
-        :rejected="rejected"
-        :first-reject-reason="firstRejectReason"
-        :elapsed-ms="elapsed"
-        :from-shared-link="sandbox.fromSharedLink"
-      />
-      <StatsDisplay
-        :comparisons="sandbox.stats.comparisons"
-        :swaps="sandbox.stats.swaps"
-        :steps="sandbox.stepCount.value"
-        :elapsed-ms="sandbox.elapsedMs.value"
-        :status="sandbox.status.value"
-      />
+  <AvWorkbench wide-setup>
+    <template #stage>
       <SortStage
-        class="flex-1"
         title="Your algorithm"
         :array="sandbox.array.value"
         :comparing="sandbox.highlights.comparing"
@@ -102,6 +59,52 @@ const firstRejectReason = computed(() => sandbox.lastRun.value?.firstRejectReaso
         :sorted="sandbox.highlights.sorted"
         :max-value="sandbox.maxValue.value"
       />
-    </div>
-  </div>
+    </template>
+
+    <template #transport>
+      <TransportBar
+        v-model:speed="sandbox.speed.value"
+        :player="playback"
+        :blocked="sandbox.phase.value === 'executing'"
+      />
+    </template>
+
+    <template #readout>
+      <div class="flex flex-col gap-4">
+        <SandboxStatus
+          :phase="sandbox.phase.value"
+          :error="sandbox.error.value"
+          :stop-label="sandbox.stopLabel.value"
+          :steps-collected="sandbox.stepsCollected.value"
+          :rejected="rejected"
+          :first-reject-reason="firstRejectReason"
+          :elapsed-ms="elapsed"
+          :from-shared-link="sandbox.fromSharedLink"
+        />
+        <StatsDisplay
+          :comparisons="sandbox.stats.comparisons"
+          :swaps="sandbox.stats.swaps"
+          :steps="sandbox.stepCount.value"
+          :elapsed-ms="sandbox.elapsedMs.value"
+          :status="sandbox.status.value"
+        />
+      </div>
+    </template>
+
+    <template #setup>
+      <CodeEditor v-model="sandbox.source.value" :disabled="sandbox.phase.value === 'executing'" />
+      <SandboxControls
+        v-model:size="sandbox.size.value"
+        :executing="sandbox.phase.value === 'executing'"
+        :can-edit="sandbox.canEdit.value"
+        :seed="sandbox.seed.value"
+        @execute="sandbox.execute()"
+        @cancel="sandbox.cancel()"
+        @randomize="sandbox.randomizeSeed()"
+        @reset-source="sandbox.resetSource()"
+        @update:seed="sandbox.seed.value = $event"
+      />
+      <SandboxGuide v-if="!isEmbed" />
+    </template>
+  </AvWorkbench>
 </template>

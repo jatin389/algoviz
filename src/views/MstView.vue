@@ -16,10 +16,11 @@ import { useMst } from '@/composables/useMst';
 import { useIsEmbed } from '@/composables/useIsEmbed';
 import { algorithms } from '@/algorithms/dsu';
 import { toneLegend } from '@/theme/tones';
+import AvWorkbench from '@/components/ui/AvWorkbench.vue';
+import TransportBar from '@/components/TransportBar.vue';
 import type { InspectorRow } from '@/components/ui/AvStepInspector.vue';
 import AvAlgorithmSelector from '@/components/ui/AvAlgorithmSelector.vue';
 import AvStepInspector from '@/components/ui/AvStepInspector.vue';
-import PlaybackScrubber from '@/components/PlaybackScrubber.vue';
 import CodePanel from '@/components/CodePanel.vue';
 import GraphCanvas from '@/components/graph/GraphCanvas.vue';
 import MstGuide from '@/components/dsu/MstGuide.vue';
@@ -138,63 +139,9 @@ const inspectorRows = computed<InspectorRow[]>(() => {
 </script>
 
 <template>
-  <div class="grid gap-4 lg:grid-cols-[minmax(0,340px)_1fr]">
-    <!-- Left column -->
-    <div class="flex flex-col gap-4">
-      <AvAlgorithmSelector
-        v-model="mst.algoKey.value"
-        :algorithms="algorithms"
-        title="Algorithm"
-        :columns="3"
-        :disabled="!mst.canEdit.value"
-      />
-      <MstGuide v-if="!isEmbed" />
-      <MstControls
-        :node-count="mst.nodeCount.value"
-        :seed="mst.seed.value"
-        :speed="mst.speed.value"
-        :status="mst.status.value"
-        :can-edit="mst.canEdit.value"
-        :is-running="mst.isRunning.value"
-        :is-paused="mst.isPaused.value"
-        @update:node-count="mst.nodeCount.value = $event"
-        @update:speed="mst.speed.value = $event"
-        @update:seed="mst.seed.value = $event"
-        @randomize="mst.randomizeSeed()"
-        @generate="mst.generate()"
-        @run="mst.run()"
-        @pause="mst.pause()"
-        @reset="mst.reset()"
-      />
-      <DsuOpBuilder
-        v-if="mst.isDsuMode.value"
-        :ops="mst.opScript.value"
-        :node-count="mst.nodeCount.value"
-        :can-edit="mst.canEdit.value"
-        @update:ops="mst.setOpScript($event)"
-        @randomize="mst.randomizeOpScript()"
-      />
-      <PlaybackScrubber
-        :cursor="mst.cursor.value"
-        :buffered-count="mst.bufferedCount.value"
-        :fully-buffered="mst.fullyBuffered.value"
-        :can-step-back="mst.canStepBack.value"
-        :can-step-forward="mst.canStepForward.value"
-        @seek="mst.seek($event)"
-        @step-back="mst.stepBack()"
-        @step-forward="mst.stepForward()"
-        @skip-to-end="mst.skipToEnd()"
-      />
-    </div>
-
-    <!-- Right column -->
-    <div class="flex flex-col gap-4">
-      <MstStats
-        :stats="mst.stats.value"
-        :status="mst.status.value"
-        :is-dsu-mode="mst.isDsuMode.value"
-      />
-
+  <AvWorkbench>
+    <template #stage>
+      <!-- Whichever structure is actually driving the run. -->
       <GraphCanvas
         v-if="!mst.isDsuMode.value"
         :nodes="mst.graph.value.nodes"
@@ -210,8 +157,8 @@ const inspectorRows = computed<InspectorRow[]>(() => {
         :can-edit="canSetStart"
         @set-start="mst.setStart($event)"
       />
-
       <DsuForest
+        v-else
         :parent="mst.forest.value.parent"
         :set-size="mst.forest.value.setSize"
         :rank="mst.forest.value.rank"
@@ -219,9 +166,66 @@ const inspectorRows = computed<InspectorRow[]>(() => {
         :compressed="mst.forest.value.compressed"
         :active="mst.activeNode.value"
         :labels="forestLabels"
-        :title="mst.isDsuMode.value ? 'Disjoint-Set Forest' : 'Underlying Disjoint-Set Forest'"
+        title="Disjoint-Set Forest"
       />
+    </template>
 
+    <template #transport>
+      <TransportBar v-model:speed="mst.speed.value" :player="mst" />
+    </template>
+
+    <template #readout>
+      <MstStats
+        :stats="mst.stats.value"
+        :status="mst.status.value"
+        :is-dsu-mode="mst.isDsuMode.value"
+      />
+    </template>
+
+    <template #setup>
+      <AvAlgorithmSelector
+        v-model="mst.algoKey.value"
+        :algorithms="algorithms"
+        title="Algorithm"
+        :columns="3"
+        :disabled="!mst.canEdit.value"
+      />
+      <MstControls
+        :node-count="mst.nodeCount.value"
+        :seed="mst.seed.value"
+        :can-edit="mst.canEdit.value"
+        @update:node-count="mst.nodeCount.value = $event"
+        @update:seed="mst.seed.value = $event"
+        @randomize="mst.randomizeSeed()"
+      />
+      <DsuOpBuilder
+        v-if="mst.isDsuMode.value"
+        :ops="mst.opScript.value"
+        :node-count="mst.nodeCount.value"
+        :can-edit="mst.canEdit.value"
+        @update:ops="mst.setOpScript($event)"
+        @randomize="mst.randomizeOpScript()"
+      />
+      <MstGuide v-if="!isEmbed" />
+    </template>
+
+    <template #details>
+      <AvStepInspector
+        :headline="mst.explain.value"
+        :formula="inspectorFormula"
+        :rows="inspectorRows"
+      />
+      <DsuForest
+        v-if="!mst.isDsuMode.value"
+        :parent="mst.forest.value.parent"
+        :set-size="mst.forest.value.setSize"
+        :rank="mst.forest.value.rank"
+        :find-path="mst.forest.value.findPath"
+        :compressed="mst.forest.value.compressed"
+        :active="mst.activeNode.value"
+        :labels="forestLabels"
+        title="Underlying Disjoint-Set Forest"
+      />
       <EdgeList
         v-if="!mst.isDsuMode.value"
         :edges="mst.sortedEdges.value"
@@ -230,13 +234,6 @@ const inspectorRows = computed<InspectorRow[]>(() => {
         :accepted-edges="mst.highlights.acceptedEdges"
         :rejected-edges="mst.highlights.rejectedEdges"
       />
-
-      <AvStepInspector
-        :headline="mst.explain.value"
-        :formula="inspectorFormula"
-        :rows="inspectorRows"
-      />
-
       <CodePanel
         :lines="mst.pseudocodeLines.value"
         :source="mst.sourceCode.value.text"
@@ -245,6 +242,6 @@ const inspectorRows = computed<InspectorRow[]>(() => {
         :active-source-lines="mst.activeSourceLines.value"
         title="Code"
       />
-    </div>
-  </div>
+    </template>
+  </AvWorkbench>
 </template>

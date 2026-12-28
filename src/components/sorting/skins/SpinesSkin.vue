@@ -7,7 +7,7 @@ const props = defineProps<SortSkinProps>();
 </script>
 
 <template>
-  <div class="flex min-h-[280px] flex-1 flex-col rounded-xl bg-surface-alt p-3">
+  <div class="flex min-h-0 flex-1 flex-col rounded-xl bg-surface-alt p-3">
     <div class="flex flex-1 items-end gap-[2px] sm:gap-1">
       <div
         v-for="item in items"

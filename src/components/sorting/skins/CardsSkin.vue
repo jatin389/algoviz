@@ -16,7 +16,9 @@ const density = computed(() => {
 </script>
 
 <template>
-  <div class="flex min-h-[280px] flex-1 flex-wrap items-center gap-2 rounded-xl bg-surface-alt p-3">
+  <div
+    class="flex min-h-0 flex-1 overflow-y-auto flex-wrap items-center gap-2 rounded-xl bg-surface-alt p-3"
+  >
     <div
       v-for="item in items"
       :key="item.key"

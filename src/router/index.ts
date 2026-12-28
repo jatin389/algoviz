@@ -34,10 +34,14 @@ import EmbedView from '@/views/EmbedView.vue';
 // header/nav/footer, and by the views that render a prose guide. A flag on the
 // route rather than an embed-only special case, so presenter mode (backlog 0028)
 // can reuse the same bare shell.
+export type CategoryGroup = 'Algorithms' | 'Data structures' | 'Systems and sandbox';
+
 declare module 'vue-router' {
   interface RouteMeta {
     label: string;
     pitch: string;
+    /** Which heading the landing page files this category under. */
+    group?: CategoryGroup;
     count?: number;
     embed?: boolean;
   }
@@ -59,6 +63,7 @@ export const navRoutes: RouteRecordRaw[] = [
     meta: {
       label: 'Sorting',
       pitch: 'Watch bars compare and swap their way into order.',
+      group: 'Algorithms',
       count: Object.keys(sortAlgorithms).length,
     },
   },
@@ -69,6 +74,7 @@ export const navRoutes: RouteRecordRaw[] = [
     meta: {
       label: 'Searching',
       pitch: 'Narrow down a target and see how many probes it takes.',
+      group: 'Algorithms',
       count: Object.keys(searchAlgorithms).length,
     },
   },
@@ -79,6 +85,7 @@ export const navRoutes: RouteRecordRaw[] = [
     meta: {
       label: 'DP',
       pitch: 'Fill a table cell by cell and trace the answer back out of it.',
+      group: 'Algorithms',
       count: Object.keys(dpAlgorithms).length,
     },
   },
@@ -89,6 +96,7 @@ export const navRoutes: RouteRecordRaw[] = [
     meta: {
       label: 'Pathfinding',
       pitch: 'Paint walls on a grid and race algorithms to the exit.',
+      group: 'Algorithms',
       count: Object.keys(pathAlgorithms).length,
     },
   },
@@ -99,6 +107,7 @@ export const navRoutes: RouteRecordRaw[] = [
     meta: {
       label: 'BST',
       pitch: 'Insert, search and delete nodes in a binary search tree.',
+      group: 'Data structures',
     },
   },
   {
@@ -108,6 +117,7 @@ export const navRoutes: RouteRecordRaw[] = [
     meta: {
       label: 'Heap',
       pitch: 'Sift values up and down to keep the heap property.',
+      group: 'Data structures',
     },
   },
   {
@@ -117,6 +127,7 @@ export const navRoutes: RouteRecordRaw[] = [
     meta: {
       label: 'Graph',
       pitch: 'Traverse nodes and edges breadth- or depth-first.',
+      group: 'Algorithms',
       count: Object.keys(graphAlgorithms).length,
     },
   },
@@ -127,6 +138,7 @@ export const navRoutes: RouteRecordRaw[] = [
     meta: {
       label: 'Union-Find & MST',
       pitch: 'Merge disjoint sets, then grow a minimum spanning tree from them.',
+      group: 'Algorithms',
       count: Object.keys(dsuAlgorithms).length,
     },
   },
@@ -137,6 +149,7 @@ export const navRoutes: RouteRecordRaw[] = [
     meta: {
       label: 'Hashing',
       pitch: 'Watch keys collide, probe, and rehash as the table fills up.',
+      group: 'Data structures',
       count: Object.keys(hashAlgorithms).length,
     },
   },
@@ -147,6 +160,7 @@ export const navRoutes: RouteRecordRaw[] = [
     meta: {
       label: 'Concurrency',
       pitch: 'Find the exact thread interleaving that breaks the invariant.',
+      group: 'Systems and sandbox',
       count: Object.keys(scenarios).length,
     },
   },
@@ -157,6 +171,7 @@ export const navRoutes: RouteRecordRaw[] = [
     meta: {
       label: 'Sandbox',
       pitch: 'Write your own algorithm and watch it run, safely isolated.',
+      group: 'Systems and sandbox',
     },
   },
 ];
@@ -202,6 +217,13 @@ export const routes: RouteRecordRaw[] = [
 export const router = createRouter({
   history: createWebHashHistory(import.meta.env.BASE_URL),
   routes,
+  // A new category starts at its top. Without this a tab tapped halfway down a
+  // long page opened the next one halfway down too. Settings write themselves
+  // into the query, so a query-only change must leave the scroll alone.
+  scrollBehavior(to, from, saved) {
+    if (saved) return saved;
+    return to.path === from.path ? false : { top: 0 };
+  },
 });
 
 export default router;
