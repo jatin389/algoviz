@@ -58,7 +58,6 @@ const props = withDefaults(
 // own comment on the tombstone pill). `rejected`'s "considered and
 // discarded, a past decision" is what a deleted entry actually is.
 const LEGEND = toneLegend([
-  { tone: 'probe', label: 'probing now' },
   { tone: 'probe', label: 'probed' },
   { tone: 'rejected', label: 'tombstone' },
   { tone: 'idle', label: 'empty' },
@@ -114,8 +113,8 @@ function rowClass(index: number): string {
         <span class="flex items-center gap-1.5"
           ><i class="h-3 w-3 rounded-mark bg-accent" />home slot</span
         >
+        <AvLegend :items="LEGEND" />
       </div>
-      <AvLegend :items="LEGEND" />
     </template>
 
     <!-- A scroll container, never a shrink: at capacity 64 the rows must stay
