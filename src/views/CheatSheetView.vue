@@ -79,7 +79,7 @@ function ariaSort(column: SortColumn) {
     <!-- The name stays put while the bounds scroll under it on a phone, because a
          row of bounds with no name beside it says nothing. -->
     <div class="mt-4 overflow-x-auto rounded-xl border border-line bg-surface">
-      <table class="w-full min-w-[44rem] border-collapse text-left text-sm">
+      <table class="w-full min-w-[36rem] sm:min-w-[44rem] border-collapse text-left text-sm">
         <caption class="sr-only">
           Time and space complexity of every algorithm. Column headings sort the table.
         </caption>
@@ -91,11 +91,14 @@ function ariaSort(column: SortColumn) {
               scope="col"
               :aria-sort="ariaSort(column.key)"
               class="p-0"
-              :class="column.key === 'name' ? 'sticky left-0 bg-surface' : ''"
+              :class="{
+                'sticky left-0 bg-surface': column.key === 'name',
+                'hidden sm:table-cell': column.key === 'category',
+              }"
             >
               <button
                 type="button"
-                class="flex w-full items-center gap-1 px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-ink-faint transition-colors hover:text-ink"
+                class="flex w-full items-center gap-1 px-3 py-3 text-left text-xs font-semibold uppercase tracking-wider text-ink-faint transition-colors hover:text-ink"
                 @click="toggleSort(column.key)"
               >
                 {{ column.label }}
@@ -106,7 +109,7 @@ function ariaSort(column: SortColumn) {
             </th>
             <th
               scope="col"
-              class="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-ink-faint"
+              class="px-3 py-3 text-xs font-semibold uppercase tracking-wider text-ink-faint"
             >
               Stable
             </th>
@@ -118,27 +121,29 @@ function ariaSort(column: SortColumn) {
             :key="`${row.category} ${row.name}`"
             class="border-b border-line last:border-0"
           >
-            <th scope="row" class="sticky left-0 bg-surface px-4 py-2.5 font-semibold">
+            <th scope="row" class="sticky left-0 min-w-32 bg-surface px-3 py-2.5 font-semibold">
               <RouterLink :to="row.to" class="text-ink hover:text-accent">{{
                 row.name
               }}</RouterLink>
             </th>
-            <td class="whitespace-nowrap px-4 py-2.5 text-ink-muted">{{ row.category }}</td>
+            <td class="hidden whitespace-nowrap px-3 py-2.5 text-ink-muted sm:table-cell">
+              {{ row.category }}
+            </td>
             <!-- One bound for every case is one cell, not the same text three times. -->
             <td
               v-if="row.best === null || row.worst === null"
               colspan="3"
-              class="px-4 py-2.5 font-mono text-ink"
+              class="px-3 py-2.5 font-mono text-ink"
             >
               {{ row.average }}
             </td>
             <template v-else>
-              <td class="whitespace-nowrap px-4 py-2.5 font-mono text-ink">{{ row.best }}</td>
-              <td class="whitespace-nowrap px-4 py-2.5 font-mono text-ink">{{ row.average }}</td>
-              <td class="whitespace-nowrap px-4 py-2.5 font-mono text-ink">{{ row.worst }}</td>
+              <td class="whitespace-nowrap px-3 py-2.5 font-mono text-ink">{{ row.best }}</td>
+              <td class="whitespace-nowrap px-3 py-2.5 font-mono text-ink">{{ row.average }}</td>
+              <td class="whitespace-nowrap px-3 py-2.5 font-mono text-ink">{{ row.worst }}</td>
             </template>
-            <td class="whitespace-nowrap px-4 py-2.5 font-mono text-ink">{{ row.space }}</td>
-            <td class="px-4 py-2.5 text-ink-muted">
+            <td class="whitespace-nowrap px-3 py-2.5 font-mono text-ink">{{ row.space }}</td>
+            <td class="px-3 py-2.5 text-ink-muted">
               {{ row.stable === null ? '' : row.stable ? 'Yes' : 'No' }}
             </td>
           </tr>

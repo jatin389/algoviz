@@ -165,9 +165,9 @@ describe('text legibility (WCAG 1.4.3)', () => {
     for (const fill of ['ok', 'warn', 'danger'] as const) {
       expect(contrast(inverse, channel(theme, fill)!)).toBeGreaterThanOrEqual(4.5);
     }
-    expect(contrast(channel(theme, 'accent-ink')!, channel(theme, 'accent')!)).toBeGreaterThanOrEqual(
-      4.5,
-    );
+    expect(
+      contrast(channel(theme, 'accent-ink')!, channel(theme, 'accent')!),
+    ).toBeGreaterThanOrEqual(4.5);
   });
 
   it.each(NAMES)('%s: tone ink is legible on its own tint', (theme) => {
