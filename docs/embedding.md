@@ -7,7 +7,7 @@ footer.
 
 ```html
 <iframe
-  src="https://<owner>.github.io/algoviz/#/embed/sorting?algo=quick&seed=42"
+  src="https://<owner>.github.io/algoviz/embed/sorting/#algo=quick&seed=42"
   width="100%"
   height="520"
   style="border: 0; border-radius: 12px"
@@ -16,13 +16,13 @@ footer.
 ></iframe>
 ```
 
-The route is `#/embed/<category>`, and it takes the **same query params the
-category already uses** in the main app. There is no separate embed vocabulary:
-configure a visualizer in the app until the address bar says what you want, then
-put `embed/` in front of the category and paste it into an iframe.
+The page is `/embed/<category>/`, and after the `#` it takes the **same settings
+the category already uses** in the main app. There is no separate embed
+vocabulary: configure a visualizer in the app until the address bar says what you
+want, then put `embed/` in front of the category and paste it into an iframe.
 
-Because the router uses hash history, the URL always contains `#/` and deep links
-never 404 — no server configuration is required on either side.
+Older embeds look like `/#/embed/sorting?algo=quick`. They
+still work and do not need changing.
 
 ## Shell params
 
@@ -41,17 +41,17 @@ milliseconds per step.
 
 | Category | Path | Params |
 |---|---|---|
-| Sorting | `#/embed/sorting` | `algo`, `size`, `speed`, `seed`, `cmp`, `algo2` |
-| Searching | `#/embed/searching` | `algo`, `size`, `speed`, `seed`, `target` |
-| DP | `#/embed/dp` | `algo`, `in`, `speed`, `seed` |
-| Pathfinding | `#/embed/pathfinding` | `algo`, `speed`, `seed`, `start`, `end` |
-| BST | `#/embed/bst` | `vals`, `speed` |
-| Heap | `#/embed/heap` | `vals`, `mode`, `speed` |
-| Graph | `#/embed/graph` | `algo`, `speed`, `seed`, `start` |
-| Union-Find & MST | `#/embed/mst` | `algo`, `n`, `speed`, `seed`, `start`, `ops` |
-| Hashing | `#/embed/hashing` | `strategy`, `fn`, `cap`, `thr`, `speed`, `seed`, `ops` |
-| Concurrency | `#/embed/concurrency` | `scenario`, `speed`, `seed`, `sched` |
-| Sandbox | `#/embed/sandbox` | `src`, `size`, `speed`, `seed` |
+| Sorting | `/embed/sorting` | `algo`, `size`, `speed`, `seed`, `cmp`, `algo2` |
+| Searching | `/embed/searching` | `algo`, `size`, `speed`, `seed`, `target` |
+| DP | `/embed/dp` | `algo`, `in`, `speed`, `seed` |
+| Pathfinding | `/embed/pathfinding` | `algo`, `speed`, `seed`, `start`, `end` |
+| BST | `/embed/bst` | `vals`, `speed` |
+| Heap | `/embed/heap` | `vals`, `mode`, `speed` |
+| Graph | `/embed/graph` | `algo`, `speed`, `seed`, `start` |
+| Union-Find & MST | `/embed/mst` | `algo`, `n`, `speed`, `seed`, `start`, `ops` |
+| Hashing | `/embed/hashing` | `strategy`, `fn`, `cap`, `thr`, `speed`, `seed`, `ops` |
+| Concurrency | `/embed/concurrency` | `scenario`, `speed`, `seed`, `sched` |
+| Sandbox | `/embed/sandbox` | `src`, `size`, `speed`, `seed` |
 
 Note that **hashing and concurrency do not use `algo`** — hashing selects with
 `strategy` plus `fn`, concurrency with `scenario`. The embed route passes params
@@ -71,7 +71,7 @@ param's default instead of failing to render.
   start, end and algorithm round-trip; a maze painted by hand is not in the URL.
   A maze generated with *Randomize* is reproducible, since it derives from
   `seed`.
-- **The sandbox runs code from the URL.** `#/embed/sandbox?src=…` carries a
+- **The sandbox runs code from the URL.** `/embed/sandbox/#src=…` carries a
   user-authored snippet in the link itself and executes it on load, inside a
   worker in a `sandbox="allow-scripts"` iframe with no access to the host page.
   The widget shows a banner saying so. Only embed sandbox links whose source you

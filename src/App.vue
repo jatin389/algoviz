@@ -1,15 +1,21 @@
 <script setup lang="ts">
-import { nextTick, ref, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import { RouterLink, RouterView, useRoute } from 'vue-router';
 import { navRoutes } from '@/router';
 import { useIsEmbed } from '@/composables/useIsEmbed';
 import ThemePicker from './components/ThemePicker.vue';
+import SiteFooter from './components/SiteFooter.vue';
+import AboutCategory from './components/AboutCategory.vue';
+import { CATEGORY_PAGES } from '@/site/pages';
 
 // Embed routes drop the chrome entirely: an iframe on someone else's page has no
 // use for our header, tab bar or footer, and the host supplies the surrounding
 // layout.
 const isEmbed = useIsEmbed();
 const route = useRoute();
+
+/** This category's own words, or undefined on the pages that write their own. */
+const category = computed(() => CATEGORY_PAGES[String(route.name)]);
 
 // The category row scrolls sideways on a phone, and eleven tabs do not fit.
 // Without this, opening Sandbox leaves the row parked at Sorting with no tab
@@ -76,7 +82,7 @@ watch(
               :to="tab.path"
               class="block whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-semibold transition-colors"
               :class="
-                route.path === tab.path
+                route.name === tab.name
                   ? 'border-accent text-accent'
                   : 'border-transparent text-ink-muted hover:border-line-strong hover:text-ink'
               "
@@ -93,13 +99,10 @@ watch(
     <main :class="isEmbed ? 'p-3' : 'mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-6'">
       <!-- Every panel heading is an h2, so the page needs the h1 above them. The
            landing page writes its own. -->
-      <h1 v-if="route.name !== 'landing'" class="sr-only">{{ route.meta.label }} visualizer</h1>
+      <h1 v-if="category" class="sr-only">{{ category.heading }}</h1>
       <RouterView />
-
-      <footer v-if="!isEmbed" class="mt-10 border-t border-line pt-5 text-xs text-ink-faint">
-        Every algorithm here is a generator that yields a snapshot after each meaningful step —
-        nothing is pre-rendered.
-      </footer>
+      <AboutCategory v-if="category" :page="category" />
     </main>
+    <SiteFooter v-if="!isEmbed" />
   </div>
 </template>

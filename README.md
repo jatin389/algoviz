@@ -38,7 +38,7 @@ Plus, app-wide:
   stylesheet and asserts WCAG contrast plus deuteranope and protanope separation.
 - **Responsive** layout for desktop and tablet, with controls locked while an algorithm is actively running.
 - **Shareable URLs** — every category mirrors its configuration into the address bar, so any run is a link, and a seed replays the same dataset on any browser.
-- **Embeddable** — the same visualizers render without site chrome at `#/embed/<category>`, for dropping into a post or a slide deck.
+- **Embeddable** — the same visualizers render without site chrome at `/embed/<category>`, for dropping into a post or a slide deck.
 
 ## Embedding
 
@@ -47,7 +47,7 @@ query params the category already uses in the main app:
 
 ```html
 <iframe
-  src="https://<owner>.github.io/algoviz/#/embed/sorting?algo=quick&seed=42"
+  src="https://<owner>.github.io/algoviz/embed/sorting/#algo=quick&seed=42"
   width="100%"
   height="520"
   style="border: 0; border-radius: 12px"
@@ -91,6 +91,10 @@ Every branch deploys. A repository only ever gets **one** GitHub Pages site, so 
 | anything else | `https://jatin389.github.io/algoviz/preview/<branch>/` |
 
 `.github/workflows/deploy.yml` runs on a push to any branch: it gates on lint, type-check and tests, builds with the base path for that branch, and commits the result into the right folder of the `gh-pages` branch, which is what Pages serves. A deploy of `main` replaces the site root but leaves `preview/` untouched, so previews survive. Slashes in a branch name are flattened (`feat/new-sort` → `preview/feat-new-sort`).
+
+Every page is a real file with its own title and description, written by `build/sitePages.ts` from the plain data in `src/site/pages.ts`, along with the sitemap and the 404 page. **A new category needs an entry there**; a test fails without one. Previews are marked so that search engines skip them.
+
+To give the site its own domain, follow [docs/custom-domain.md](docs/custom-domain.md).
 
 When a branch is deleted, `.github/workflows/pages-cleanup.yml` removes its preview folder. That workflow can also be run manually against a branch name to clear a stale preview.
 
@@ -155,7 +159,8 @@ src/
 │   └── search/, pathfinding/, datastructures/, graph/,   # per-category components
 │       dp/, dsu/, hashtable/, concurrency/, sandbox/
 ├── views/                   # one self-contained view per category
-├── router/index.ts          # hash history; nav tabs derive from `navRoutes`
+├── router/                  # nav tabs derive from `navRoutes`; history.ts sets the address shape
+├── site/                    # site name, links, and each page's title and text
 ├── main.ts
 └── style.css                # Tailwind entry + slider/base styling
 ```
@@ -202,6 +207,6 @@ One tag may map to several source lines (nothing stops two yields sharing one), 
 
 Every run is reproducible from its seed: `utils/rng.ts` holds a seeded mulberry32, and `randomSeed()` is the app's single remaining `Math.random` call. Any function drawing randomness constructs its `Rng` **fresh on each call** — a long-lived instance would keep advancing, so the same seed would stop reproducing.
 
-Configuration round-trips through the hash query (`?algo=quick&size=60&seed=1839274611`), so any setup is a shareable link. Hand-painted pathfinding walls are the one thing that does not survive a link; randomized mazes do, since they derive from the seed.
+Configuration round-trips through the part of the address after the `#` (`/sorting/#algo=quick&size=60&seed=1839274611`), so any setup is a shareable link. Hand-painted pathfinding walls are the one thing that does not survive a link; randomized mazes do, since they derive from the seed.
 
 To add a new algorithm to an existing category, drop a new generator in that category's `algorithms/` folder and register it in its `index.ts` — it appears in the UI automatically. To add a whole new category, follow the same pattern: a generator module, a composable built on `useStepPlayer`, category-specific components, and a self-contained view added to `navRoutes`.

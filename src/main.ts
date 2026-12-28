@@ -3,6 +3,7 @@ import App from './App.vue';
 import router, { navRoutes } from '@/router';
 import { useTheme } from '@/composables/useTheme';
 import { useLastVisited } from '@/composables/useLastVisited';
+import { syncHead } from '@/site/useHead';
 
 // Self-hosted, so the app has no third-party font request and works offline.
 // Variable faces where they exist: one file covers the whole weight range,
@@ -27,5 +28,7 @@ useTheme().initTheme();
 // in `navRoutes` count — the landing route is not a destination to return to.
 const navRouteNames = new Set(navRoutes.map((route) => route.name as string));
 useLastVisited().trackLastVisited(router, (name) => navRouteNames.has(name));
+
+syncHead(router);
 
 createApp(App).use(router).mount('#app');

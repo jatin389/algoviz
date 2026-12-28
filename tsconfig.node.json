@@ -1,7 +1,7 @@
 {
   // Build-tooling config only. Kept separate from tsconfig.app.json so that
   // `types: ["node"]` never leaks Node globals into browser source.
-  "include": ["vite.config.ts", "eslint.config.js"],
+  "include": ["vite.config.ts", "eslint.config.js", "build/**/*.ts", "src/site/config.ts", "src/site/pages.ts"],
   "compilerOptions": {
     "composite": true,
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",

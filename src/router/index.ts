@@ -1,5 +1,6 @@
-import { createRouter, createWebHashHistory } from 'vue-router';
+import { createRouter } from 'vue-router';
 import type { RouteRecordRaw } from 'vue-router';
+import { createSiteHistory } from './history';
 import { algorithms as sortAlgorithms } from '@/algorithms';
 import { algorithms as searchAlgorithms } from '@/algorithms/search';
 import { algorithms as pathAlgorithms } from '@/algorithms/pathfinding';
@@ -21,6 +22,8 @@ import DpView from '@/views/DpView.vue';
 import MstView from '@/views/MstView.vue';
 import HashTableView from '@/views/HashTableView.vue';
 import EmbedView from '@/views/EmbedView.vue';
+import AboutView from '@/views/AboutView.vue';
+import NotFoundView from '@/views/NotFoundView.vue';
 
 // Every route carries the label the nav renders, so the tab bar is derived
 // from this array rather than duplicating it. `pitch` and `count` extend that
@@ -204,25 +207,34 @@ export const routes: RouteRecordRaw[] = [
     component: EmbedView,
     meta: { label: 'Embed', pitch: '', embed: true },
   },
-  // Anything unrecognized lands on the front door rather than a blank page.
-  { path: '/:pathMatch(.*)*', redirect: '/' },
+  { path: '/about', name: 'about', component: AboutView, meta: { label: 'About', pitch: '' } },
+  // Says so, rather than quietly showing the home page: GitHub Pages serves
+  // `404.html` with a real 404 status, and the page should agree with it.
+  {
+    path: '/:pathMatch(.*)*',
+    name: 'not-found',
+    component: NotFoundView,
+    meta: { label: 'Page not found', pitch: '' },
+  },
 ];
 
 /**
- * Hash history, not web history. Clean URLs would need a `404.html` copy step
- * in `deploy.yml` for GitHub Pages' SPA fallback; hash history needs zero
- * workflow change and survives a hard refresh unconditionally. `BASE_URL`
- * resolves to `/algoviz/` in production and `/` in dev automatically.
+ * `/sorting/#algo=quick`: see `history.ts` for why the address is split there.
+ * The host needs a file for every address, which `build/sitePages.ts` writes,
+ * so nothing in the deploy workflow has to know the pages.
+ *
+ * `BASE_URL` is `/algoviz/` in production, the branch's own folder on a
+ * preview, and `/` in development and on a custom domain.
  */
 export const router = createRouter({
-  history: createWebHashHistory(import.meta.env.BASE_URL),
+  history: createSiteHistory(import.meta.env.BASE_URL),
   routes,
   // A new category starts at its top. Without this a tab tapped halfway down a
   // long page opened the next one halfway down too. Settings write themselves
   // into the query, so a query-only change must leave the scroll alone.
   scrollBehavior(to, from, saved) {
     if (saved) return saved;
-    return to.path === from.path ? false : { top: 0 };
+    return to.name === from.name ? false : { top: 0 };
   },
 });
 

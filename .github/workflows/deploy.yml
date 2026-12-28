@@ -10,6 +10,11 @@ on:
 permissions:
   contents: write
 
+env:
+  # A repository variable, unset until the site has its own domain. See
+  # docs/custom-domain.md.
+  CUSTOM_DOMAIN: ${{ vars.CUSTOM_DOMAIN }}
+
 concurrency:
   # Per branch, so a new push supersedes its own in-flight deploy without
   # cancelling another branch's. Races between branches are resolved by the
@@ -42,6 +47,7 @@ jobs:
       - run: npm run build
         env:
           VITE_BASE_PATH: ${{ steps.target.outputs.base }}
+          SITE_URL: ${{ steps.target.outputs.site }}
 
       - run: .github/scripts/publish-pages.sh
         env:
