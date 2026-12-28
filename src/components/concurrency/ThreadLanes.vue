@@ -34,8 +34,7 @@ const lanes = computed(() =>
       locals: state?.locals ?? {},
       // The instruction that just ran, so it can be lit rather than merely
       // marked complete.
-      activeIndex:
-        props.lastAction?.threadId === index && state ? state.pc - 1 : -1,
+      activeIndex: props.lastAction?.threadId === index && state ? state.pc - 1 : -1,
     };
   }),
 );

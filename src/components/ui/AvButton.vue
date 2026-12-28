@@ -11,7 +11,8 @@ import { computed } from 'vue';
 // conflict resolution because layout and color never collide here.
 
 /** The visual roles the app actually uses. */
-type Variant = 'primary' | 'warning' | 'danger' | 'neutral' | 'quiet' | 'icon' | 'selector' | 'toggle';
+type Variant =
+  'primary' | 'warning' | 'danger' | 'neutral' | 'quiet' | 'icon' | 'selector' | 'toggle';
 
 /** Variants that render a solid filled pill and share a common shape. */
 type SolidVariant = 'primary' | 'warning' | 'danger' | 'neutral';

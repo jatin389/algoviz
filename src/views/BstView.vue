@@ -93,7 +93,8 @@ function stateForPhase(phase: BSTPhase | null): NodeState {
 const edges = computed(() => layout.value.edges);
 
 const viewBoxWidth = computed(() =>
-  Math.max(320, X_MARGIN * 2 + layout.value.slotCount * X_SPACING),
+  // The last slot has no gap after it; counting one pushed the tree off centre.
+  Math.max(X_MARGIN * 2, X_MARGIN * 2 + (layout.value.slotCount - 1) * X_SPACING),
 );
 const viewBoxHeight = computed(() => {
   const maxDepth = layout.value.nodes.reduce((max, n) => Math.max(max, n.depth), 0);
@@ -120,16 +121,16 @@ const isEmpty = computed(() => bst.tree.value === null);
     <template #stage>
       <AvPanel title="Tree">
         <div class="av-stage flex items-center justify-center rounded-xl bg-surface-alt p-3">
-        <p v-if="isEmpty" class="text-sm text-ink-faint">
-          The tree is empty — insert a value to get started.
-        </p>
-        <TreeDiagram
-          v-else
-          :nodes="nodes"
-          :edges="edges"
-          :view-box-width="viewBoxWidth"
-          :view-box-height="viewBoxHeight"
-        />
+          <p v-if="isEmpty" class="text-sm text-ink-faint">
+            The tree is empty — insert a value to get started.
+          </p>
+          <TreeDiagram
+            v-else
+            :nodes="nodes"
+            :edges="edges"
+            :view-box-width="viewBoxWidth"
+            :view-box-height="viewBoxHeight"
+          />
         </div>
       </AvPanel>
     </template>

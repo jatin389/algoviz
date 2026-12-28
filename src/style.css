@@ -235,10 +235,10 @@
     --av-danger-soft: 69 24 26;
     --av-danger-ink: 255 164 164;
     --av-glow-color: 77 240 196;
-    --av-glow-sm: 0 0 0 1px rgb(var(--av-glow-color) / 0.45),
-      0 0 8px -2px rgb(var(--av-glow-color) / 0.5);
-    --av-glow-lg: 0 0 0 1px rgb(var(--av-glow-color) / 0.7),
-      0 0 22px -6px rgb(var(--av-glow-color) / 0.55),
+    --av-glow-sm:
+      0 0 0 1px rgb(var(--av-glow-color) / 0.45), 0 0 8px -2px rgb(var(--av-glow-color) / 0.5);
+    --av-glow-lg:
+      0 0 0 1px rgb(var(--av-glow-color) / 0.7), 0 0 22px -6px rgb(var(--av-glow-color) / 0.55),
       0 0 60px -22px rgb(var(--av-glow-color) / 0.35);
     --av-shadow-color: rgb(0 0 0 / 0.55);
     --av-shadow-strong: rgb(0 0 0 / 0.8);
@@ -392,7 +392,6 @@
     --av-tone-blocked: 4 5 6;
     --av-tone-blocked-soft: 18 20 23;
     --av-tone-blocked-ink: 150 158 171;
-
 
     /* Persistent states get texture; transient ones stay flat and rely on
        stroke + motion, so a moving mark never carries a crawling pattern. */

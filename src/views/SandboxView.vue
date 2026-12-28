@@ -36,9 +36,7 @@ onMounted(() => {
 // it replays the steps, and "Run in sandbox" beside the editor executes again.
 const playback = {
   ...sandbox,
-  canStepForward: computed(
-    () => sandbox.stepsCollected.value > 0 && sandbox.canStepForward.value,
-  ),
+  canStepForward: computed(() => sandbox.stepsCollected.value > 0 && sandbox.canStepForward.value),
   run: () => {
     if (sandbox.stepsCollected.value > 0) sandbox.run();
     else sandbox.execute();

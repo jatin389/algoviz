@@ -159,7 +159,11 @@ function rowClass(index: number): string {
               data-role="entry"
               :data-key="entry.key"
               :data-link-state="
-                isResolved(entry.key) ? 'resolved' : isCursorLink(index, position) ? 'cursor' : undefined
+                isResolved(entry.key)
+                  ? 'resolved'
+                  : isCursorLink(index, position)
+                    ? 'cursor'
+                    : undefined
               "
               class="inline-flex max-w-full items-center gap-1 truncate rounded-full border px-2 py-0.5 font-mono text-xs"
               :class="

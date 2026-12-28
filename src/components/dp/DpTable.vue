@@ -133,7 +133,22 @@ function keyOf(cell: { row: number; col: number }): string {
 const rows = computed(() => props.table.length);
 const cols = computed(() => props.table[0]?.length ?? 0);
 
-const layout = computed(() => dpLayout({ rows: rows.value, cols: cols.value }));
+/** Longest row label drawn in full. Past this it is cut, and the title holds the rest. */
+const ROW_LABEL_MAX = 12;
+
+/**
+ * Knapsack's rows are named `#1 w2 v3`, and the weight and value ARE the input,
+ * so cutting them to `#1 w2 …` hid half the problem being solved. The gutter
+ * grows to fit instead: 6px a character is what the 10px label font needs.
+ */
+const rowGutter = computed(() => {
+  const longest = Math.max(0, ...props.axes.rowHeaders.map((h) => h.length));
+  return Math.max(40, Math.min(longest, ROW_LABEL_MAX) * 6 + 12);
+});
+
+const layout = computed(() =>
+  dpLayout({ rows: rows.value, cols: cols.value, rowHeader: rowGutter.value }),
+);
 
 const depKeys = computed(() => new Set(props.deps.map(keyOf)));
 const hoverDepKeys = computed(() => new Set(props.hoverDeps.map(keyOf)));
@@ -173,8 +188,8 @@ function fontSizeFor(text: string): number {
 }
 
 /** Header labels are user data (`#3 w4 v5`, a whole word) and can be far too long. */
-function shortLabel(text: string): string {
-  return text.length > 7 ? `${text.slice(0, 6)}…` : text;
+function shortLabel(text: string, max = 7): string {
+  return text.length > max ? `${text.slice(0, max - 1)}…` : text;
 }
 
 /** Appended to a cell's spoken label so its tone is not colour-only information. */
@@ -273,7 +288,7 @@ const rowHeaders = computed<HeaderView[]>(() =>
       key: row,
       x: rect.x + rect.w - 6,
       y: rect.y + rect.h / 2,
-      text: shortLabel(full),
+      text: shortLabel(full, ROW_LABEL_MAX),
       full,
     };
   }),
@@ -366,7 +381,7 @@ function onEnter(row: number, col: number) {
         :width="layout.width"
         :height="layout.height"
         :viewBox="layout.viewBox"
-        class="block select-none"
+        class="mx-auto block select-none"
       >
         <defs>
           <!--

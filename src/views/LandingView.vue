@@ -45,7 +45,7 @@ const counts = computed(() => [
   <div class="space-y-10 sm:space-y-12">
     <section class="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-12">
       <div>
-        <h1 class="font-display text-d-1 font-extrabold text-ink sm:text-d-2">
+        <h1 class="font-display text-d-1 font-extrabold text-ink [text-wrap:balance] sm:text-d-2">
           See how algorithms actually run.
         </h1>
         <p class="mt-4 max-w-xl text-base text-ink-muted">

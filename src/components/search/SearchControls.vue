@@ -64,12 +64,7 @@ const onTarget = (e: Event) => emit('update:target', Number((e.target as HTMLInp
       </AvButton>
     </div>
 
-    <AvButton
-      variant="neutral"
-      class="mt-2 w-full"
-      :disabled="!canEdit"
-      @click="emit('generate')"
-    >
+    <AvButton variant="neutral" class="mt-2 w-full" :disabled="!canEdit" @click="emit('generate')">
       <AvIcon name="shuffle" />
       Shuffle
     </AvButton>

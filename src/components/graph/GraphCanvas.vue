@@ -101,9 +101,7 @@ function onNodeClick(id: NodeId) {
       <AvLegend :items="legend" />
     </div>
 
-    <div
-      class="av-stage flex items-center justify-center rounded-xl bg-surface-alt p-3"
-    >
+    <div class="av-stage flex items-center justify-center rounded-xl bg-surface-alt p-3">
       <svg viewBox="0 0 400 400" class="h-full w-full">
         <line
           v-for="edge in edges"
@@ -176,7 +174,8 @@ function onNodeClick(id: NodeId) {
             :x="node.x"
             :y="node.y + 27"
             text-anchor="middle"
-            class="pointer-events-none select-none fill-ink-faint text-[9px] font-medium"
+            class="pointer-events-none select-none fill-ink-muted stroke-surface-alt text-[9px] font-medium [paint-order:stroke]"
+            stroke-width="4"
           >
             {{ nodeBadge.get(node.id) }}
           </text>

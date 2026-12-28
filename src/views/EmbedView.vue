@@ -25,9 +25,7 @@ const router = useRouter();
 
 const category = computed(() => String(route.params.category ?? ''));
 
-const target = computed(() =>
-  embeddableRoutes.find((record) => record.name === category.value),
-);
+const target = computed(() => embeddableRoutes.find((record) => record.name === category.value));
 
 const view = computed(() => target.value?.component as Component | undefined);
 

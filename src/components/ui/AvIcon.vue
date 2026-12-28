@@ -3,14 +3,7 @@
 // into eight control panels, which is why the same Reset arrow existed eight
 // times. Decorative by definition: the button around an icon carries the name.
 export type IconName =
-  | 'play'
-  | 'pause'
-  | 'reset'
-  | 'back'
-  | 'forward'
-  | 'end'
-  | 'shuffle'
-  | 'trash';
+  'play' | 'pause' | 'reset' | 'back' | 'forward' | 'end' | 'shuffle' | 'trash';
 
 defineProps<{ name: IconName }>();
 
@@ -25,8 +18,7 @@ const FILLED: Partial<Record<IconName, string>> = {
 const STROKED: Partial<Record<IconName, string>> = {
   reset: 'M3 12a9 9 0 1 0 9-9 9 9 0 0 0-6.36 2.64L3 8M3 3v5h5',
   shuffle: 'M21 2v6h-6M3 12a9 9 0 0 1 15-6.7L21 8M3 22v-6h6M21 12a9 9 0 0 1-15 6.7L3 16',
-  trash:
-    'M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m2 0-1 14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1L5 6',
+  trash: 'M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m2 0-1 14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1L5 6',
 };
 </script>
 

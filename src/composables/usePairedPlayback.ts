@@ -31,7 +31,11 @@ export interface Playback {
  * a race, so the shared timeline is as long as the longer one and the shorter
  * simply rests on its last step. While `paired` is false this is `a`, untouched.
  */
-export function usePairedPlayback(a: Playback, b: Playback, paired: Readonly<Ref<boolean>>): Playback {
+export function usePairedPlayback(
+  a: Playback,
+  b: Playback,
+  paired: Readonly<Ref<boolean>>,
+): Playback {
   const players = () => (paired.value ? [a, b] : [a]);
   const each = (act: (player: Playback) => void) => () => players().forEach(act);
   const any = (test: (player: Playback) => boolean) => computed(() => players().some(test));

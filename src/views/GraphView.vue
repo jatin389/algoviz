@@ -57,10 +57,7 @@ watch(traversal.algoKey, () => {
         title="Traversal Algorithm"
         :disabled="!traversal.canEdit.value"
       />
-      <GraphControls
-        :can-edit="traversal.canEdit.value"
-        @generate="traversal.randomizeSeed()"
-      />
+      <GraphControls :can-edit="traversal.canEdit.value" @generate="traversal.randomizeSeed()" />
     </template>
   </AvWorkbench>
 </template>

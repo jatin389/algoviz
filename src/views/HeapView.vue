@@ -114,7 +114,8 @@ const nodes = computed<DiagramNode[]>(() =>
 const edges = computed(() => layout.value.edges);
 
 const viewBoxWidth = computed(() =>
-  Math.max(320, X_MARGIN * 2 + layout.value.slotCount * X_SPACING),
+  // The last slot has no gap after it; counting one pushed the tree off centre.
+  Math.max(X_MARGIN * 2, X_MARGIN * 2 + (layout.value.slotCount - 1) * X_SPACING),
 );
 const viewBoxHeight = computed(() => {
   const maxDepth = layout.value.nodes.reduce((max, n) => Math.max(max, n.depth), 0);
@@ -129,37 +130,64 @@ const isEmpty = computed(() => heap.heap.value.length === 0);
     <template #stage>
       <AvPanel title="Heap">
         <div class="av-stage flex items-center justify-center rounded-xl bg-surface-alt p-3">
-        <p v-if="isEmpty" class="text-sm text-ink-faint">
-          The heap is empty — insert a value to get started.
-        </p>
-        <TreeDiagram
-          v-else
-          :nodes="nodes"
-          :edges="edges"
-          :view-box-width="viewBoxWidth"
-          :view-box-height="viewBoxHeight"
-        />
+          <p v-if="isEmpty" class="text-sm text-ink-faint">
+            The heap is empty — insert a value to get started.
+          </p>
+          <TreeDiagram
+            v-else
+            :nodes="nodes"
+            :edges="edges"
+            :view-box-width="viewBoxWidth"
+            :view-box-height="viewBoxHeight"
+          />
         </div>
       </AvPanel>
     </template>
 
     <template #readout>
-      <AvPanel title="Stats">
-        <template #header>
-          <AvStatusPill :status="heap.status.value" />
-        </template>
-        <div class="grid grid-cols-3 gap-2">
-          <AvStatCell label="Comparisons" :value="String(heap.stats.comparisons)" />
-          <AvStatCell label="Swaps" :value="String(heap.stats.swaps)" />
-          <AvStatCell label="Steps" :value="String(heap.stats.steps)" />
-        </div>
-        <p v-if="heap.lastExtracted.value !== null" class="mt-3 text-center text-xs text-ink-faint">
-          Last extracted:
-          <span class="nums font-mono font-semibold text-accent">{{
-            heap.lastExtracted.value
-          }}</span>
-        </p>
-      </AvPanel>
+      <div class="flex flex-col gap-4">
+        <!-- The array under the picture, where a phone shows both at once: seeing the
+           two change together is what says a heap IS an array. -->
+        <AvPanel title="Backing Array">
+          <div v-if="isEmpty" class="text-sm text-ink-faint">Empty.</div>
+          <div v-else class="flex flex-wrap gap-1.5">
+            <div
+              v-for="(value, i) in heap.heap.value"
+              :key="i"
+              class="flex w-12 flex-col items-center overflow-hidden rounded-lg border transition-colors"
+              :class="[CELL_BORDER[stateForIndex(i)], CELL_BG[stateForIndex(i)]]"
+            >
+              <div
+                class="w-full bg-surface-raised/70 py-0.5 text-center text-[10px] font-medium text-ink-muted"
+              >
+                {{ i }}
+              </div>
+              <div class="nums py-1 font-mono text-sm font-semibold text-ink">
+                {{ value }}
+              </div>
+            </div>
+          </div>
+        </AvPanel>
+        <AvPanel title="Stats">
+          <template #header>
+            <AvStatusPill :status="heap.status.value" />
+          </template>
+          <div class="grid grid-cols-3 gap-2">
+            <AvStatCell label="Comparisons" :value="String(heap.stats.comparisons)" />
+            <AvStatCell label="Swaps" :value="String(heap.stats.swaps)" />
+            <AvStatCell label="Steps" :value="String(heap.stats.steps)" />
+          </div>
+          <p
+            v-if="heap.lastExtracted.value !== null"
+            class="mt-3 text-center text-xs text-ink-faint"
+          >
+            Last extracted:
+            <span class="nums font-mono font-semibold text-accent">{{
+              heap.lastExtracted.value
+            }}</span>
+          </p>
+        </AvPanel>
+      </div>
     </template>
 
     <template #setup>
@@ -174,30 +202,6 @@ const isEmpty = computed(() => heap.heap.value.length === 0);
         @reset="heap.reset()"
         @update:speed="heap.speed.value = $event"
       />
-    </template>
-
-    <template #details>
-      <!-- Raw array — reinforces that a heap IS an array under the hood. -->
-      <AvPanel title="Backing Array">
-        <div v-if="isEmpty" class="text-sm text-ink-faint">Empty.</div>
-        <div v-else class="flex flex-wrap gap-1.5">
-          <div
-            v-for="(value, i) in heap.heap.value"
-            :key="i"
-            class="flex w-12 flex-col items-center overflow-hidden rounded-lg border transition-colors"
-            :class="[CELL_BORDER[stateForIndex(i)], CELL_BG[stateForIndex(i)]]"
-          >
-            <div
-              class="w-full bg-surface-raised/70 py-0.5 text-center text-[10px] font-medium text-ink-muted"
-            >
-              {{ i }}
-            </div>
-            <div class="nums py-1 font-mono text-sm font-semibold text-ink">
-              {{ value }}
-            </div>
-          </div>
-        </div>
-      </AvPanel>
     </template>
   </AvWorkbench>
 </template>

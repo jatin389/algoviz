@@ -29,7 +29,9 @@ const verdict = computed(() => {
 // class record. `running`/`error` are picked only for their colour (green vs
 // rose, matching the original emerald/rose), with the wording overridden.
 const verdictStatus = computed(() => (selected.value?.violates ? 'error' : 'running'));
-const verdictLabel = computed(() => (selected.value?.violates ? 'Buggy ordering' : 'Safe ordering'));
+const verdictLabel = computed(() =>
+  selected.value?.violates ? 'Buggy ordering' : 'Safe ordering',
+);
 
 const cells = computed(() => [
   { label: 'Step', value: `${concurrency.stats.executed} / ${concurrency.stats.total}` },

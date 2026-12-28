@@ -101,9 +101,7 @@ const PHASE_TONE: Record<HashPhase, InspectorTone> = {
 // better than a headline/formula/rows trio full of dashes.
 const hasStep = computed(() => hashTable.view.op !== null);
 
-const stepHeadline = computed(() =>
-  hasStep.value ? PHASE_HEADLINE[hashTable.view.phase] : null,
-);
+const stepHeadline = computed(() => (hasStep.value ? PHASE_HEADLINE[hashTable.view.phase] : null));
 
 const stepRows = computed<InspectorRow[]>(() => {
   if (!hasStep.value) return [];

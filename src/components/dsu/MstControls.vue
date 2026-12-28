@@ -70,12 +70,7 @@ function onSeedInput(value: string) {
       />
     </div>
 
-    <AvButton
-      variant="neutral"
-      class="mt-4 w-full"
-      :disabled="!canEdit"
-      @click="emit('randomize')"
-    >
+    <AvButton variant="neutral" class="mt-4 w-full" :disabled="!canEdit" @click="emit('randomize')">
       <AvIcon name="shuffle" />
       Shuffle
     </AvButton>

@@ -14,8 +14,10 @@ const props = withDefaults(
     checking?: number | null;
     foundIndex?: number | null;
     maxValue?: number;
+    /** Named beside the title, so the picture says what it is looking for. */
+    target?: number | null;
   }>(),
-  { low: null, high: null, checking: null, foundIndex: null, maxValue: 1 },
+  { low: null, high: null, checking: null, foundIndex: null, maxValue: 1, target: null },
 );
 
 // Show numeric labels only when bars are wide enough to be legible.
@@ -66,14 +68,14 @@ function heightPercent(value: number) {
 <template>
   <AvPanel>
     <div class="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-      <h2 class="text-xs font-semibold uppercase tracking-wider text-ink-faint">Visualization</h2>
+      <h2 class="text-xs font-semibold uppercase tracking-wider text-ink-faint">
+        {{ target === null ? 'Array' : `Looking for ${target}` }}
+      </h2>
       <AvLegend :items="LEGEND" />
     </div>
 
     <!-- Bars -->
-    <div
-      class="av-stage flex items-end gap-[2px] rounded-xl bg-surface-alt p-3 sm:gap-1"
-    >
+    <div class="av-stage flex items-end gap-[2px] rounded-xl bg-surface-alt p-3 sm:gap-1">
       <div
         v-for="(value, index) in array"
         :key="index"

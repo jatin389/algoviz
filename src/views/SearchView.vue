@@ -53,6 +53,7 @@ watch(searcher.algoKey, () => {
         :checking="searcher.highlights.checking"
         :found-index="searcher.foundIndex.value"
         :max-value="searcher.maxValue.value"
+        :target="searcher.target.value"
       />
     </template>
 

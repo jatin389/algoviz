@@ -21,8 +21,7 @@ watch(
     await nextTick();
     const active = tabs.value?.querySelector<HTMLElement>('[aria-current="page"]');
     if (!active || !tabs.value) return;
-    tabs.value.scrollLeft =
-      active.offsetLeft - (tabs.value.clientWidth - active.offsetWidth) / 2;
+    tabs.value.scrollLeft = active.offsetLeft - (tabs.value.clientWidth - active.offsetWidth) / 2;
   },
   { immediate: true },
 );

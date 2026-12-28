@@ -217,6 +217,13 @@ export const routes: RouteRecordRaw[] = [
 export const router = createRouter({
   history: createWebHashHistory(import.meta.env.BASE_URL),
   routes,
+  // A new category starts at its top. Without this a tab tapped halfway down a
+  // long page opened the next one halfway down too. Settings write themselves
+  // into the query, so a query-only change must leave the scroll alone.
+  scrollBehavior(to, from, saved) {
+    if (saved) return saved;
+    return to.path === from.path ? false : { top: 0 };
+  },
 });
 
 export default router;

@@ -39,9 +39,7 @@ const thresholdPercent = computed(() => Math.round(props.threshold * 100));
 // legal range), and a control that silently disagrees with its own readout is
 // the sort of thing people file bugs about.
 const capacityAdjusted = computed(() => props.capacity !== props.effectiveCapacity);
-const thresholdAdjusted = computed(
-  () => Math.abs(props.threshold - props.activeThreshold) > 0.001,
-);
+const thresholdAdjusted = computed(() => Math.abs(props.threshold - props.activeThreshold) > 0.001);
 </script>
 
 <template>
@@ -59,8 +57,8 @@ const thresholdAdjusted = computed(
           @update:model-value="emit('update:capacity', $event)"
         />
         <p v-if="capacityAdjusted" class="mt-1 text-[11px] text-ink-faint">
-          Rounded up to <span class="nums font-mono">{{ effectiveCapacity }}</span> — every capacity here
-          is a power of two.
+          Rounded up to <span class="nums font-mono">{{ effectiveCapacity }}</span> — every capacity
+          here is a power of two.
         </p>
       </div>
 
@@ -76,8 +74,8 @@ const thresholdAdjusted = computed(
           @update:model-value="emit('update:threshold', $event / 100)"
         />
         <p v-if="thresholdAdjusted" class="mt-1 text-[11px] text-ink-faint">
-          Capped at <span class="nums font-mono">{{ Math.round(activeThreshold * 100) }}%</span> — open
-          addressing stores one key per slot, so it can never reach α = 1.
+          Capped at <span class="nums font-mono">{{ Math.round(activeThreshold * 100) }}%</span> —
+          open addressing stores one key per slot, so it can never reach α = 1.
         </p>
       </div>
     </div>

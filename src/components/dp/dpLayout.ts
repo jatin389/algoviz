@@ -41,6 +41,8 @@ export interface DpLayoutOptions {
   gap?: number;
   /** Thickness of the header band: the row headers' width, the column headers' height. */
   header?: number;
+  /** Width of the row headers alone, where they need more room than the band's `header`. */
+  rowHeader?: number;
   /** Outer margin, so strokes on the edge cells are not clipped by the viewBox. */
   pad?: number;
 }
@@ -117,8 +119,10 @@ export function dpLayout(options: DpLayoutOptions): DpLayout {
   const header = options.header ?? DEFAULT_HEADER;
   const pad = options.pad ?? DEFAULT_PAD;
 
+  const rowHeader = options.rowHeader ?? header;
+
   const pitch = cell + gap;
-  const originX = pad + header;
+  const originX = pad + rowHeader;
   const originY = pad + header;
 
   // `- gap` because the last column/row contributes a cell but not a trailing
@@ -152,7 +156,7 @@ export function dpLayout(options: DpLayoutOptions): DpLayout {
     viewBox: `0 0 ${width} ${height}`,
     cellRect,
     center,
-    rowHeaderRect: (row) => ({ x: pad, y: originY + row * pitch, w: header, h: cell }),
+    rowHeaderRect: (row) => ({ x: pad, y: originY + row * pitch, w: rowHeader, h: cell }),
     colHeaderRect: (col) => ({ x: originX + col * pitch, y: pad, w: cell, h: header }),
     arrow: (from, to) => {
       if (from.row === to.row && from.col === to.col) return null;
