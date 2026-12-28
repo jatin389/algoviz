@@ -24,8 +24,13 @@ withDefaults(
   defineProps<{
     /** A wider settings column, for a view whose settings are a code editor. */
     wideSetup?: boolean;
+    /**
+     * On a phone, put the settings straight after the picture. For a structure
+     * you change by hand they are not settings at all, they are the way in.
+     */
+    setupFirst?: boolean;
   }>(),
-  { wideSetup: false },
+  { wideSetup: false, setupFirst: false },
 );
 </script>
 
@@ -46,13 +51,16 @@ withDefaults(
       >
         <slot name="transport" />
       </div>
-      <div v-if="$slots.readout" class="order-3 min-w-0"><slot name="readout" /></div>
+      <div v-if="$slots.readout" class="min-w-0" :class="setupFirst ? 'order-4' : 'order-3'"><slot name="readout" /></div>
       <div v-if="$slots.details" class="order-5 flex min-w-0 flex-col gap-4">
         <slot name="details" />
       </div>
     </div>
 
-    <div class="order-4 flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-1">
+    <div
+      class="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-1"
+      :class="setupFirst ? 'order-3' : 'order-4'"
+    >
       <slot name="setup" />
     </div>
   </div>
