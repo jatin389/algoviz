@@ -18,6 +18,7 @@ import { useIsEmbed } from '@/composables/useIsEmbed';
 import { algorithms } from '@/algorithms/hashtable';
 import AvWorkbench from '@/components/ui/AvWorkbench.vue';
 import TransportBar from '@/components/TransportBar.vue';
+
 import type { InspectorRow, InspectorTone } from '@/components/ui/AvStepInspector.vue';
 import type { HashPhase } from '@/types';
 import AvAlgorithmSelector from '@/components/ui/AvAlgorithmSelector.vue';
@@ -117,6 +118,8 @@ const stepRows = computed<InspectorRow[]>(() => {
   rows.push({ label: 'Phase', value: v.phase, tone: PHASE_TONE[v.phase] });
   return rows;
 });
+
+const caption = computed(() => hashTable.current.value?.explain ?? null);
 </script>
 
 <template>
@@ -134,7 +137,7 @@ const stepRows = computed<InspectorRow[]>(() => {
     </template>
 
     <template #transport>
-      <TransportBar v-model:speed="hashTable.speed.value" :player="hashTable" />
+      <TransportBar v-model:speed="hashTable.speed.value" :player="hashTable" :caption="caption" />
     </template>
 
     <template #readout>

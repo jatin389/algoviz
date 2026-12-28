@@ -1,4 +1,4 @@
-import { ref, reactive, computed, onScopeDispose, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import {
   insertBST,
   deleteBST,
@@ -6,124 +6,70 @@ import {
   buildBST,
   preOrderTraversal,
 } from '@/algorithms/datastructures/bst';
-import type { AlgoStatus, BSTNode, BSTPhase, BSTStep, StepGenerator } from '@/types';
+import type { BSTNode, BSTStep, StepGenerator } from '@/types';
 import { createRng, randomSeed } from '@/utils/rng';
-import { useStepDelay } from './useStepDelay';
+import { playbackOf, useOperationPlayer } from './useOperationPlayer';
 import { useUrlState } from './useUrlState';
 import { bstUrlParams, BST_DEFAULTS } from './urlParams';
 
+export type BSTOperation = 'insert' | 'search' | 'delete';
+
 /**
- * useBST — the BST operation-playback engine.
+ * useBST: a binary search tree you change one operation at a time.
  *
- * Unlike useSorter (one continuous run of a whole algorithm), this composable
- * drives exactly one operation (insert/search/delete) to completion on each call,
- * then returns to idle so the tree just sits there until the next command.
- * Same setTimeout/delayMs stepping pattern as useSorter for visual parity.
+ * `useOperationPlayer` owns the playback. What is left here is what the three
+ * operations are, and what a random tree or a shared one looks like.
  */
 export function useBST() {
-  const tree = ref<BSTNode | null>(null);
   /** The settled tree as a list of values, root first. This is what the URL carries. */
   const values = ref<number[]>([...BST_DEFAULTS.values]);
-  const status = ref<AlgoStatus>('idle'); // this engine never pauses: idle | running | done
   const speed = ref(60);
-  const stats = reactive({ comparisons: 0, steps: 0 });
-  /** The *id* of the node under the cursor, not its value. */
-  const visiting = ref<number | null>(null);
-  const phase = ref<BSTPhase | null>(null);
-  /** The value the last search, insert or delete was about. */
+  /** What the last operation was, and the value it was about. */
+  const operation = ref<BSTOperation | null>(null);
   const operand = ref<number | null>(null);
 
-  let timer: ReturnType<typeof setTimeout> | null = null;
+  // Hydrate BEFORE the first tree is built, or a shared link shows the default.
+  useUrlState(bstUrlParams({ values, speed }));
 
-  // Shared with every other engine so BST stepping stays visually in step with
-  // them; this composable keeps its own driver, though — see the note above.
-  const delayMs = useStepDelay(speed);
-  const canEdit = computed(() => status.value !== 'running');
+  const ops = useOperationPlayer<BSTNode | null, BSTStep>(buildBST(values.value), {
+    speed,
+    read: (step) => step.tree,
+    comparing: (step) => step.phase === 'searching',
+  });
+  const { player, step } = ops;
 
-  function clearTimer() {
-    if (timer !== null) {
-      clearTimeout(timer);
-      timer = null;
-    }
-  }
-
-  function resetStats() {
-    stats.comparisons = 0;
-    stats.steps = 0;
-  }
-
-  function applyStep(step: BSTStep) {
-    tree.value = step.tree;
-    visiting.value = step.visiting ?? null;
-    phase.value = step.phase;
-    if (step.phase === 'searching') stats.comparisons += 1;
-    stats.steps += 1;
-  }
-
-  function driveGenerator(generator: StepGenerator<BSTStep>, onDone?: () => void) {
-    resetStats();
-    status.value = 'running';
-
-    function tick() {
-      const { value, done: exhausted } = generator.next();
-      if (exhausted || !value) {
-        status.value = 'done';
-        onDone?.();
-        return;
-      }
-      applyStep(value);
-      if (value.done) {
-        status.value = 'done';
-        onDone?.();
-        return;
-      }
-      timer = setTimeout(tick, delayMs.value);
-    }
-
-    tick();
-  }
-
-  // `value` is raw user input, validated below rather than trusted — hence
+  // `value` is raw user input, validated here rather than trusted, hence
   // `unknown` instead of `number`.
-  function insert(value: unknown) {
-    if (!canEdit.value) return;
+  function start(
+    kind: BSTOperation,
+    value: unknown,
+    run: (tree: BSTNode | null, value: number) => StepGenerator<BSTStep>,
+  ) {
+    if (!ops.canEdit.value) return;
     if (typeof value !== 'number' || !Number.isFinite(value)) return;
+    operation.value = kind;
     operand.value = value;
-    driveGenerator(insertBST(tree.value, value));
+    ops.start((tree) => run(tree, value));
   }
 
-  function search(value: unknown) {
-    if (!canEdit.value) return;
-    if (typeof value !== 'number' || !Number.isFinite(value)) return;
-    operand.value = value;
-    driveGenerator(searchBST(tree.value, value));
-  }
+  const insert = (value: unknown) => start('insert', value, insertBST);
+  const search = (value: unknown) => start('search', value, searchBST);
+  const remove = (value: unknown) => start('delete', value, deleteBST);
 
-  function remove(value: unknown) {
-    if (!canEdit.value) return;
-    if (typeof value !== 'number' || !Number.isFinite(value)) return;
-    operand.value = value;
-    driveGenerator(deleteBST(tree.value, value));
-  }
-
-  /** Show `next` immediately, with nothing highlighted and the counters at zero. */
+  /** Show `next` at once, with nothing highlighted and nothing to replay. */
   function install(next: BSTNode | null) {
-    clearTimer();
-    tree.value = next;
-    visiting.value = null;
-    phase.value = null;
+    operation.value = null;
     operand.value = null;
-    resetStats();
-    status.value = 'idle';
+    ops.install(next);
   }
 
-  function reset() {
-    install(null);
+  function clear() {
+    if (ops.canEdit.value) install(null);
   }
 
   /** Replace the tree with one built from `count` distinct random values, without animating. */
   function seed(count: number) {
-    if (!canEdit.value) return;
+    if (!ops.canEdit.value) return;
     const target = Math.min(Math.max(0, Math.floor(count)), 200);
     const picked = new Set<number>();
     // A fresh seed per call, so pressing the button again gives a different tree.
@@ -136,33 +82,29 @@ export function useBST() {
     install(buildBST([...picked]));
   }
 
-  // Hydrate BEFORE the first tree is built, or a shared link shows the default.
-  useUrlState(bstUrlParams({ values, speed }));
-  install(buildBST(values.value));
-
   // Only a settled tree is worth a link. Mid-operation snapshots would rewrite
   // the address bar on every step.
-  watch([tree, status], () => {
-    if (status.value !== 'running') values.value = preOrderTraversal(tree.value);
+  watch(ops.settled, (tree) => {
+    values.value = preOrderTraversal(tree);
   });
 
-  // Stop the timer chain if the owning component unmounts mid-run; otherwise
-  // tick() keeps recursing against a detached view forever.
-  onScopeDispose(clearTimer);
-
   return {
-    tree,
-    status,
+    tree: ops.shown,
     speed,
-    stats,
-    visiting,
-    phase,
+    stats: ops.stats,
+    /** The *id* of the node under the cursor, not its value. */
+    visiting: computed(() => step.value?.visiting ?? null),
+    phase: computed(() => step.value?.phase ?? null),
+    operation,
     operand,
-    canEdit,
+    step,
+    canEdit: ops.canEdit,
+    hasOperation: ops.hasOperation,
     insert,
     search,
     remove,
-    reset,
+    clear,
     seed,
+    ...playbackOf(player),
   };
 }

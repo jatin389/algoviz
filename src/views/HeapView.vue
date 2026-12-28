@@ -2,6 +2,8 @@
 import { computed } from 'vue';
 import { useHeap } from '@/composables/useHeap';
 import AvWorkbench from '@/components/ui/AvWorkbench.vue';
+import TransportBar from '@/components/TransportBar.vue';
+import { describeHeap } from '@/narration';
 import AvPanel from '@/components/ui/AvPanel.vue';
 import AvStatCell from '@/components/ui/AvStatCell.vue';
 import AvStatusPill from '@/components/ui/AvStatusPill.vue';
@@ -96,8 +98,8 @@ const layout = computed(() => layoutHeap(heap.heap.value));
 // maps to the emerald "inserted" state, since a swap means this pair is
 // settling into its resting position for this step.
 function stateForIndex(i: number): NodeState {
-  if (heap.highlights.comparing.includes(i)) return 'visiting';
-  if (heap.highlights.swapping.includes(i)) return 'inserted';
+  if (heap.comparing.value.includes(i)) return 'visiting';
+  if (heap.swapping.value.includes(i)) return 'inserted';
   return 'default';
 }
 
@@ -123,6 +125,11 @@ const viewBoxHeight = computed(() => {
 });
 
 const isEmpty = computed(() => heap.heap.value.length === 0);
+
+const caption = computed(() => {
+  const step = heap.step.value;
+  return step && describeHeap(step, heap.isMinHeap.value);
+});
 </script>
 
 <template>
@@ -142,6 +149,16 @@ const isEmpty = computed(() => heap.heap.value.length === 0);
           />
         </div>
       </AvPanel>
+    </template>
+
+    <template #transport>
+      <TransportBar
+        v-model:speed="heap.speed.value"
+        :player="heap"
+        :caption="caption"
+        :blocked="!heap.hasOperation.value"
+        hint="Insert a value, or take the top one, to see the heap repair itself."
+      />
     </template>
 
     <template #readout>
@@ -175,17 +192,8 @@ const isEmpty = computed(() => heap.heap.value.length === 0);
           <div class="grid grid-cols-3 gap-2">
             <AvStatCell label="Comparisons" :value="String(heap.stats.comparisons)" />
             <AvStatCell label="Swaps" :value="String(heap.stats.swaps)" />
-            <AvStatCell label="Steps" :value="String(heap.stats.steps)" />
+            <AvStatCell label="Steps" :value="String(heap.stepCount.value)" />
           </div>
-          <p
-            v-if="heap.lastExtracted.value !== null"
-            class="mt-3 text-center text-xs text-ink-faint"
-          >
-            Last extracted:
-            <span class="nums font-mono font-semibold text-accent">{{
-              heap.lastExtracted.value
-            }}</span>
-          </p>
         </AvPanel>
       </div>
     </template>
@@ -193,14 +201,12 @@ const isEmpty = computed(() => heap.heap.value.length === 0);
     <template #setup>
       <HeapControls
         :can-edit="heap.canEdit.value"
-        :speed="heap.speed.value"
         :is-min-heap="heap.isMinHeap.value"
         @insert="heap.insert($event)"
         @extract="heap.extractRoot()"
         @toggle-mode="heap.toggleMode()"
         @seed="heap.seed($event)"
-        @reset="heap.reset()"
-        @update:speed="heap.speed.value = $event"
+        @clear="heap.clear()"
       />
     </template>
   </AvWorkbench>

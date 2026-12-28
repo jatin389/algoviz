@@ -3,6 +3,8 @@ import { computed } from 'vue';
 import { useBST } from '@/composables/useBST';
 import type { BSTNode, BSTPhase } from '@/types';
 import AvWorkbench from '@/components/ui/AvWorkbench.vue';
+import TransportBar from '@/components/TransportBar.vue';
+import { describeBst } from '@/narration';
 import AvPanel from '@/components/ui/AvPanel.vue';
 import AvStatCell from '@/components/ui/AvStatCell.vue';
 import AvStatusPill from '@/components/ui/AvStatusPill.vue';
@@ -101,19 +103,15 @@ const viewBoxHeight = computed(() => {
   return Math.max(200, Y_MARGIN * 2 + maxDepth * Y_SPACING);
 });
 
-/** What the last operation came to, in words. Null while nothing has finished. */
-const result = computed(() => {
-  const value = bst.operand.value;
-  if (bst.status.value !== 'done' || value === null) return null;
-  const compared = `${bst.stats.comparisons} ${bst.stats.comparisons === 1 ? 'comparison' : 'comparisons'}`;
-  if (bst.phase.value === 'found') return `Found ${value} after ${compared}.`;
-  if (bst.phase.value === 'not-found') return `${value} is not in the tree (${compared}).`;
-  if (bst.phase.value === 'inserted') return `Inserted ${value} after ${compared}.`;
-  if (bst.phase.value === 'deleted') return `Deleted ${value}.`;
-  return null;
-});
-
 const isEmpty = computed(() => bst.tree.value === null);
+
+const caption = computed(() => {
+  const step = bst.step.value;
+  const operand = bst.operand.value;
+  const operation = bst.operation.value;
+  if (!step || operand === null || operation === null) return null;
+  return describeBst(step, operand, operation);
+});
 </script>
 
 <template>
@@ -135,6 +133,16 @@ const isEmpty = computed(() => bst.tree.value === null);
       </AvPanel>
     </template>
 
+    <template #transport>
+      <TransportBar
+        v-model:speed="bst.speed.value"
+        :player="bst"
+        :caption="caption"
+        :blocked="!bst.hasOperation.value"
+        hint="Insert, search for or delete a value to see how the tree handles it."
+      />
+    </template>
+
     <template #readout>
       <AvPanel title="Stats">
         <template #header>
@@ -142,24 +150,19 @@ const isEmpty = computed(() => bst.tree.value === null);
         </template>
         <div class="grid grid-cols-2 gap-2">
           <AvStatCell label="Comparisons" :value="String(bst.stats.comparisons)" />
-          <AvStatCell label="Steps" :value="String(bst.stats.steps)" />
+          <AvStatCell label="Steps" :value="String(bst.stepCount.value)" />
         </div>
-        <p v-if="result" class="mt-3 text-center text-sm font-semibold text-ink" role="status">
-          {{ result }}
-        </p>
       </AvPanel>
     </template>
 
     <template #setup>
       <BstControls
         :can-edit="bst.canEdit.value"
-        :speed="bst.speed.value"
         @insert="bst.insert($event)"
         @search="bst.search($event)"
         @remove="bst.remove($event)"
         @seed="bst.seed($event)"
-        @reset="bst.reset()"
-        @update:speed="bst.speed.value = $event"
+        @clear="bst.clear()"
       />
     </template>
   </AvWorkbench>

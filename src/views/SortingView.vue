@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useSorter } from '@/composables/useSorter';
 import { usePairedPlayback } from '@/composables/usePairedPlayback';
 import { useAudioCues } from '@/composables/useAudioCues';
@@ -12,6 +12,7 @@ import AvWorkbench from '@/components/ui/AvWorkbench.vue';
 import AvAlgorithmSelector from '@/components/ui/AvAlgorithmSelector.vue';
 import ControlsPanel from '../components/ControlsPanel.vue';
 import TransportBar from '@/components/TransportBar.vue';
+import { describeSort } from '@/narration';
 import CodePanel from '../components/CodePanel.vue';
 import DatasetPanel from '../components/DatasetPanel.vue';
 import SortStage from '@/components/sorting/SortStage.vue';
@@ -103,6 +104,19 @@ watch(sorter.seed, () => {
 watch(sorter.algoKey, () => {
   if (sorter.isDone.value) sorter.reset();
 });
+
+// In a race each side does something different on the same tick, so each gets
+// its own sentence, named.
+const caption = computed(() => {
+  const mine = sorter.current.value;
+  const own = mine && describeSort(mine, sorter.algoKey.value);
+  if (!compare.value) return own;
+  const theirs = rival.current.value;
+  const other = theirs && describeSort(theirs, rival.algoKey.value);
+  return own && other
+    ? `${sorter.currentAlgo.value.name}: ${own} ${rival.currentAlgo.value.name}: ${other}`
+    : null;
+});
 </script>
 
 <template>
@@ -165,7 +179,7 @@ watch(sorter.algoKey, () => {
     </template>
 
     <template #transport>
-      <TransportBar v-model:speed="sorter.speed.value" :player="playback" />
+      <TransportBar v-model:speed="sorter.speed.value" :player="playback" :caption="caption" />
     </template>
 
     <template v-if="!compare" #readout>

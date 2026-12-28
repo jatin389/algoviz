@@ -39,9 +39,7 @@ function onInput(e: Event) {
       class="w-full rounded-xl border bg-surface-raised px-3 py-2 text-sm text-ink transition-colors disabled:cursor-not-allowed disabled:opacity-50"
       :class="[
         monospace ? 'font-mono' : '',
-        error
-          ? 'border-danger ring-1 ring-danger'
-          : 'border-line',
+        error ? 'border-danger ring-1 ring-danger' : 'border-line',
       ]"
       @input="onInput"
     />

@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { watch } from 'vue';
+import { computed, watch } from 'vue';
 import { useGraphTraversal } from '@/composables/useGraphTraversal';
 import { algorithms } from '@/algorithms/graph';
+import type { NodeId } from '@/types';
 import AvWorkbench from '@/components/ui/AvWorkbench.vue';
 import TransportBar from '@/components/TransportBar.vue';
+import { describeGraph } from '@/narration';
 import AvAlgorithmSelector from '@/components/ui/AvAlgorithmSelector.vue';
 import GraphControls from '../components/graph/GraphControls.vue';
 import GraphCanvas from '../components/graph/GraphCanvas.vue';
@@ -15,6 +17,16 @@ const traversal = useGraphTraversal();
 // graph isn't left painted from a previous algorithm's traversal.
 watch(traversal.algoKey, () => {
   if (traversal.isDone.value) traversal.reset();
+});
+
+const labels = computed(
+  () => new Map<NodeId, string>(traversal.graph.value.nodes.map((n) => [n.id, n.label])),
+);
+
+const caption = computed(() => {
+  const step = traversal.current.value;
+  if (!step) return null;
+  return describeGraph(step, traversal.algoKey.value, (id) => labels.value.get(id) ?? String(id));
 });
 </script>
 
@@ -36,6 +48,7 @@ watch(traversal.algoKey, () => {
       <TransportBar
         v-model:speed="traversal.speed.value"
         :player="traversal"
+        :caption="caption"
         :blocked="traversal.startId.value === null"
       />
     </template>

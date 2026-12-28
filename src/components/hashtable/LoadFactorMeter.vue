@@ -44,9 +44,9 @@ const over = computed(() => props.loadFactor > props.threshold);
         Load factor α
         <span class="nums ml-1 font-mono text-xs text-ink-faint">{{ size }} / {{ capacity }}</span>
       </span>
-      <span class="nums font-mono font-semibold" :class="over ? 'text-warn' : 'text-accent'"
-        >{{ loadFactor.toFixed(2) }}</span
-      >
+      <span class="nums font-mono font-semibold" :class="over ? 'text-warn' : 'text-accent'">{{
+        loadFactor.toFixed(2)
+      }}</span>
     </div>
 
     <div

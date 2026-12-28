@@ -2,11 +2,9 @@
 import { ref, computed } from 'vue';
 import AvButton from '@/components/ui/AvButton.vue';
 import AvPanel from '@/components/ui/AvPanel.vue';
-import AvSlider from '@/components/ui/AvSlider.vue';
 
 const props = defineProps<{
   canEdit: boolean;
-  speed: number;
   isMinHeap: boolean;
 }>();
 
@@ -15,8 +13,7 @@ const emit = defineEmits<{
   extract: [];
   'toggle-mode': [];
   seed: [count: number];
-  reset: [];
-  'update:speed': [value: number];
+  clear: [];
 }>();
 
 // `v-model` on an `<input type="number">` assigns a *number*, not a string —
@@ -37,7 +34,7 @@ function submitInsert() {
 </script>
 
 <template>
-  <AvPanel title="Heap Controls">
+  <AvPanel title="Change it">
     <div class="mb-4 flex items-center justify-between rounded-xl bg-surface-alt p-2">
       <span class="pl-2 text-sm font-medium text-ink-muted">Mode</span>
       <div class="grid grid-cols-2 gap-1">
@@ -81,25 +78,11 @@ function submitInsert() {
       </AvButton>
     </div>
 
-    <AvSlider
-      label="Speed"
-      class="mt-4"
-      :model-value="speed"
-      :min="1"
-      :max="100"
-      suffix="%"
-      @update:model-value="emit('update:speed', $event)"
-    />
-
     <div class="mt-4 grid grid-cols-2 gap-2">
       <AvButton variant="neutral" :disabled="!canEdit" @click="emit('seed', 10)">
         Random heap
       </AvButton>
-      <AvButton variant="neutral" :disabled="!canEdit" @click="emit('reset')"> Clear </AvButton>
+      <AvButton variant="neutral" :disabled="!canEdit" @click="emit('clear')"> Clear </AvButton>
     </div>
-
-    <p class="mt-3 text-center text-xs text-ink-faint">
-      Controls lock while an insert/extract animation is playing.
-    </p>
   </AvPanel>
 </template>

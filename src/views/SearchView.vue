@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useSearcher } from '@/composables/useSearcher';
 import { algorithms } from '@/algorithms/search';
 import { parseArrayInput } from '@/utils/parseArray';
 import AvWorkbench from '@/components/ui/AvWorkbench.vue';
 import TransportBar from '@/components/TransportBar.vue';
+import { describeSearch } from '@/narration';
 import AvAlgorithmSelector from '@/components/ui/AvAlgorithmSelector.vue';
 import SearchControls from '../components/search/SearchControls.vue';
 import DatasetPanel from '../components/DatasetPanel.vue';
@@ -41,6 +42,11 @@ watch(searcher.seed, () => {
 watch(searcher.algoKey, () => {
   if (searcher.isDone.value) searcher.reset();
 });
+
+const caption = computed(() => {
+  const step = searcher.current.value;
+  return step && describeSearch(step, searcher.algoKey.value);
+});
 </script>
 
 <template>
@@ -58,7 +64,7 @@ watch(searcher.algoKey, () => {
     </template>
 
     <template #transport>
-      <TransportBar v-model:speed="searcher.speed.value" :player="searcher" />
+      <TransportBar v-model:speed="searcher.speed.value" :player="searcher" :caption="caption" />
     </template>
 
     <template #readout>

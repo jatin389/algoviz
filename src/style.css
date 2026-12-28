@@ -664,6 +664,15 @@
     }
   }
 
+  /* An SVG group has no box for an outline to follow, so the circle takes it. */
+  .av-node {
+    outline: none;
+  }
+  .av-node:focus-visible circle {
+    stroke: rgb(var(--av-ink));
+    stroke-width: 3;
+  }
+
   /* A data mark — bar, cell, node. Colour themes leave the pattern and stroke
      channels off, so this is just a fill; Monochrome, Terminal, Paper and
      forced-colors switch them on and the SAME markup starts carrying state as
@@ -722,4 +731,17 @@ input[type='range']::-moz-range-thumb {
 input[type='range']:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+/* Someone who asked their system for less motion still gets every step of a run,
+   because the steps are the content. What goes is the movement between them. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

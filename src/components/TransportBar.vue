@@ -22,8 +22,17 @@ const props = withDefaults(
     blocked?: boolean;
     /** What the main button says before a run starts. */
     runLabel?: string;
+    /** The step on screen as a sentence; null before the first one. */
+    caption?: string | null;
+    /** Shown in the caption's place until there is a step to describe. */
+    hint?: string;
   }>(),
-  { blocked: false, runLabel: 'Run' },
+  {
+    blocked: false,
+    runLabel: 'Run',
+    caption: null,
+    hint: 'Press Run to watch it, or use the arrow keys to go one step at a time.',
+  },
 );
 
 const speed = defineModel<number>('speed', { required: true });
@@ -124,5 +133,18 @@ usePlaybackKeys({ toggle, stepBack, stepForward, reset, skipToEnd });
         <AvSlider v-model="speed" label="Speed" :min="1" :max="100" suffix="%" />
       </div>
     </div>
+
+    <!-- Two lines tall whatever it says, so the page does not jump on every step.
+         A screen reader hears it when someone steps or stops, and not while it is
+         playing, when a new sentence would cut off the last one many times a
+         second. -->
+    <p
+      class="nums mt-3 line-clamp-3 min-h-[2.5rem] border-t border-line pt-2.5 text-sm"
+      :class="caption ? 'text-ink' : 'text-ink-faint'"
+      :aria-live="isRunning ? 'off' : 'polite'"
+      data-testid="step-caption"
+    >
+      {{ caption ?? hint }}
+    </p>
   </section>
 </template>

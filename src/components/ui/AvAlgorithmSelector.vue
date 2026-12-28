@@ -81,18 +81,12 @@ function select(key: TKey) {
           class="inline-flex items-center gap-1 rounded-lg bg-surface-raised px-2.5 py-1 text-xs font-medium text-ink-muted shadow-sm"
         >
           <span class="uppercase tracking-wide text-[10px] text-ink-faint">{{ label }}</span>
-          <span class="font-mono font-semibold text-accent">{{
-            value
-          }}</span>
+          <span class="font-mono font-semibold text-accent">{{ value }}</span>
         </span>
         <span
           v-if="selected.stable !== undefined"
           class="inline-flex items-center rounded-lg px-2.5 py-1 text-xs font-medium shadow-sm"
-          :class="
-            selected.stable
-              ? 'bg-ok-soft text-ok-ink'
-              : 'bg-warn-soft text-warn-ink'
-          "
+          :class="selected.stable ? 'bg-ok-soft text-ok-ink' : 'bg-warn-soft text-warn-ink'"
         >
           {{ selected.stable ? 'Stable' : 'Unstable' }}
         </span>

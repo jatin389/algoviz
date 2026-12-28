@@ -8,6 +8,7 @@ import SandboxControls from '@/components/sandbox/SandboxControls.vue';
 import SandboxStatus from '@/components/sandbox/SandboxStatus.vue';
 import AvWorkbench from '@/components/ui/AvWorkbench.vue';
 import TransportBar from '@/components/TransportBar.vue';
+import { describeSort } from '@/narration';
 import SortStage from '@/components/sorting/SortStage.vue';
 import StatsDisplay from '@/components/StatsDisplay.vue';
 
@@ -46,6 +47,11 @@ const playback = {
 const elapsed = computed(() => sandbox.lastRun.value?.elapsedMs ?? null);
 const rejected = computed(() => sandbox.lastRun.value?.rejected ?? 0);
 const firstRejectReason = computed(() => sandbox.lastRun.value?.firstRejectReason ?? null);
+
+const caption = computed(() => {
+  const step = sandbox.current.value;
+  return step && describeSort(step, null);
+});
 </script>
 
 <template>
@@ -65,6 +71,7 @@ const firstRejectReason = computed(() => sandbox.lastRun.value?.firstRejectReaso
       <TransportBar
         v-model:speed="sandbox.speed.value"
         :player="playback"
+        :caption="caption"
         :blocked="sandbox.phase.value === 'executing'"
       />
     </template>

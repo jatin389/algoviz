@@ -19,13 +19,7 @@
 // 'considering' IS a probe and its 'accepted' IS settled, which is a fact
 // about the algorithms, not a coincidence of palette.
 
-import {
-  TONE_FILL,
-  TONE_STROKE,
-  toneLegend,
-  type AlgoTone,
-  type LegendItem,
-} from '@/theme/tones';
+import { TONE_FILL, TONE_STROKE, toneLegend, type AlgoTone, type LegendItem } from '@/theme/tones';
 
 export type GraphTone =
   // Traversal (BFS/DFS/cycle-detection/bipartite-check)

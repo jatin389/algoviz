@@ -4,6 +4,7 @@ import { useConcurrency } from '@/composables/useConcurrency';
 import { useIsEmbed } from '@/composables/useIsEmbed';
 import AvWorkbench from '@/components/ui/AvWorkbench.vue';
 import TransportBar from '@/components/TransportBar.vue';
+import { describeConcurrency } from '@/narration';
 import ConcurrencyControls from '@/components/concurrency/ConcurrencyControls.vue';
 import ConcurrencyGuide from '@/components/concurrency/ConcurrencyGuide.vue';
 import ScheduleList from '@/components/concurrency/ScheduleList.vue';
@@ -42,6 +43,11 @@ const cells = computed(() => [
     value: concurrency.search.value?.mode === 'exhaustive' ? 'all' : 'sampled',
   },
 ]);
+
+const caption = computed(() => {
+  const step = concurrency.current.value;
+  return step && describeConcurrency(step);
+});
 </script>
 
 <template>
@@ -61,6 +67,7 @@ const cells = computed(() => [
       <TransportBar
         v-model:speed="concurrency.speed.value"
         :player="concurrency"
+        :caption="caption"
         :blocked="concurrency.schedule.value.length === 0"
       />
     </template>

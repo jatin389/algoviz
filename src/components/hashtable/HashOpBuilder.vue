@@ -168,9 +168,7 @@ const onSeed = (e: Event) => emit('update:seed', Number((e.target as HTMLInputEl
         <span class="rounded px-1.5 py-0.5 font-semibold uppercase" :class="KIND_CLASS[op.kind]">{{
           op.kind
         }}</span>
-        <span class="min-w-0 flex-1 truncate font-mono text-ink-muted">{{
-          op.key
-        }}</span>
+        <span class="min-w-0 flex-1 truncate font-mono text-ink-muted">{{ op.key }}</span>
         <button
           type="button"
           class="shrink-0 rounded px-1.5 text-ink-faint hover:text-danger disabled:opacity-40"

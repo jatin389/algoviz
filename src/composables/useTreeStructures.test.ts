@@ -50,7 +50,7 @@ describe('useBST', () => {
 
   it('puts the tree in the address bar once it settles', async () => {
     const { api, router } = await mountWith(useBST);
-    api.reset();
+    api.clear();
     api.insert(7);
     await settleUrl();
     expect(router.currentRoute.value.query.vals).toBe('7');
@@ -80,5 +80,56 @@ describe('useHeap', () => {
     const { api } = await mountWith(useHeap, { vals: '9,5,1', mode: 'max' });
     expect(api.isMinHeap.value).toBe(false);
     expect(api.heap.value).toEqual([9, 5, 1]);
+  });
+});
+
+describe('one operation at a time', () => {
+  it('plays an insert on the shared player: skip, step back, and undo with reset', async () => {
+    const { api } = await mountWith(useBST);
+    api.insert(45);
+    api.skipToEnd();
+    expect(inOrderTraversal(api.tree.value)).toContain(45);
+    expect(api.status.value).toBe('done');
+    const comparisons = api.stats.comparisons;
+
+    api.stepBack();
+    expect(inOrderTraversal(api.tree.value)).not.toContain(45);
+    api.stepForward();
+    expect(api.stats.comparisons).toBe(comparisons);
+
+    api.reset();
+    expect(inOrderTraversal(api.tree.value)).not.toContain(45);
+  });
+
+  it('finishes a paused operation before the next one, so its value is kept', async () => {
+    const { api } = await mountWith(useBST);
+    api.insert(45);
+    api.pause();
+    api.insert(46);
+    api.skipToEnd();
+    expect(inOrderTraversal(api.tree.value)).toEqual(expect.arrayContaining([45, 46]));
+  });
+
+  it('starts from the undone structure after a reset', async () => {
+    const { api } = await mountWith(useHeap, { vals: '1,5,9' });
+    api.extractRoot();
+    api.skipToEnd();
+    expect(api.heap.value).toEqual([5, 9]);
+    api.reset();
+    api.insert(0);
+    api.skipToEnd();
+    expect(api.heap.value[0]).toBe(0);
+    expect(api.heap.value).toHaveLength(4);
+  });
+
+  it('keeps the link on the settled heap while an operation is part way', async () => {
+    const { api, router } = await mountWith(useHeap, { vals: '1,5,9' });
+    api.extractRoot();
+    api.pause();
+    await settleUrl();
+    expect(router.currentRoute.value.query.vals).toBe('1,5,9');
+    api.skipToEnd();
+    await settleUrl();
+    expect(router.currentRoute.value.query.vals).toBe('5,9');
   });
 });
