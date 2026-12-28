@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/algoviz/preview/claude-pages-footer-seo/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/algoviz/preview/claude-pages-footer-seo/apple-touch-icon.png" />
+    <link rel="manifest" href="/algoviz/preview/claude-pages-footer-seo/site.webmanifest" />
+    <meta name="theme-color" content="#0a0e17" />
+    <!-- The build swaps everything between these two markers for each page's own
+         title and description. See build/sitePages.ts. -->
+    <title>Graph traversal visualizer | AlgoViz</title>
+    <meta name="description" content="Step through breadth-first and depth-first traversal, cycle detection and the bipartite check on a graph you can regenerate." />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href="https://jatin389.github.io/algoviz/graph/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="AlgoViz" />
+    <meta property="og:title" content="Graph traversal visualizer | AlgoViz" />
+    <meta property="og:description" content="Step through breadth-first and depth-first traversal, cycle detection and the bipartite check on a graph you can regenerate." />
+    <meta property="og:url" content="https://jatin389.github.io/algoviz/graph/" />
+    <meta property="og:image" content="https://jatin389.github.io/algoviz/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!--
+      Apply the theme before first paint. `main.ts` also applies it, but that
+      runs once the module graph has loaded, which is far too late: the themes
+      differ enough (Paper vs Terminal) that the flash would be a visibly
+      different application rather than a slightly wrong shade.
+
+      This deliberately does NOT validate the stored name. An unknown value
+      falls through as-is and simply matches no `[data-theme]` block, so the
+      `:root` defaults render; the theme module then corrects storage a moment
+      later. Duplicating the registry here would only create a second list to
+      keep in sync.
+    -->
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('algoviz-theme');
+          // The key used to hold 'dark'/'light' before themes had names.
+          var name =
+            stored === 'dark' || !stored
+              ? 'midnight'
+              : stored === 'light'
+                ? 'daylight'
+                : stored;
+          document.documentElement.setAttribute('data-theme', name);
+        } catch (e) {
+          /* localStorage unavailable — :root defaults are already correct. */
+        }
+      })();
+    </script>
+    <script type="module" crossorigin src="/algoviz/preview/claude-pages-footer-seo/assets/index-C-jxnRKx.js"></script>
+    <link rel="stylesheet" crossorigin href="/algoviz/preview/claude-pages-footer-seo/assets/index-C5AKXaZE.css">
+  </head>
+  <body>
+    <div id="app"></div><noscript><h1>Graph traversal visualizer</h1><p>Step through breadth-first and depth-first traversal, cycle detection and the bipartite check on a graph you can regenerate.</p><p>A graph is a set of points and the links between them. Breadth-first traversal visits everything one link away, then two, and so on. Depth-first traversal follows one route as far as it goes before turning back.</p><p>Many other questions are answered by the same walk. Finding a cycle, or checking whether the points split into two groups, takes only a little extra bookkeeping.</p><p>The visualizers need JavaScript to run.</p><ul><li><a href="/algoviz/preview/claude-pages-footer-seo/sorting/">Sorting algorithm visualizer</a></li><li><a href="/algoviz/preview/claude-pages-footer-seo/searching/">Searching algorithm visualizer</a></li><li><a href="/algoviz/preview/claude-pages-footer-seo/dp/">Dynamic programming visualizer</a></li><li><a href="/algoviz/preview/claude-pages-footer-seo/pathfinding/">Pathfinding visualizer</a></li><li><a href="/algoviz/preview/claude-pages-footer-seo/bst/">Binary search tree visualizer</a></li><li><a href="/algoviz/preview/claude-pages-footer-seo/heap/">Binary heap visualizer</a></li><li><a href="/algoviz/preview/claude-pages-footer-seo/graph/">Graph traversal visualizer</a></li><li><a href="/algoviz/preview/claude-pages-footer-seo/mst/">Union-Find and minimum spanning tree visualizer</a></li><li><a href="/algoviz/preview/claude-pages-footer-seo/hashing/">Hash table visualizer</a></li><li><a href="/algoviz/preview/claude-pages-footer-seo/concurrency/">Race condition visualizer</a></li><li><a href="/algoviz/preview/claude-pages-footer-seo/sandbox/">Algorithm sandbox</a></li></ul></noscript>
+  </body>
+</html>
