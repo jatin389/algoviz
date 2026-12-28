@@ -7,7 +7,7 @@ import type { GraphTone } from '@/components/graph/tones';
 import { createRng, randomSeed } from '@/utils/rng';
 import { useStepPlayer } from './useStepPlayer';
 import { useUrlState } from './useUrlState';
-import { graphUrlParams } from './urlParams';
+import { graphUrlParams } from './urlParams/graph';
 
 const DEFAULT_NODE_COUNT = 10;
 

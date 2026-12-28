@@ -12,7 +12,7 @@ import { createRng, randomSeed } from '@/utils/rng';
 import { useStepPlayer } from './useStepPlayer';
 import { useAudioCues } from './useAudioCues';
 import { useUrlState } from './useUrlState';
-import { mstUrlParams } from './urlParams';
+import { mstUrlParams } from './urlParams/mst';
 
 /**
  * useMst — the union-find / MST category's binding between step snapshots and

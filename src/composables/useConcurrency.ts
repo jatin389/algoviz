@@ -3,7 +3,7 @@ import type { ConcurrencyStep, ThreadState } from '@/types';
 import { randomSeed } from '@/utils/rng';
 import { useStepPlayer } from './useStepPlayer';
 import { useUrlState } from './useUrlState';
-import { concurrencyUrlParams } from './urlParams';
+import { concurrencyUrlParams } from './urlParams/concurrency';
 import { scenarios, DEFAULT_SCENARIO } from '@/concurrency/scenarios';
 import type { ScenarioKey } from '@/concurrency/scenarios';
 import { searchSchedules } from '@/concurrency/search';

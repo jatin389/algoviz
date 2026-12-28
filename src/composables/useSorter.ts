@@ -11,7 +11,7 @@ import { createRng, randomSeed } from '@/utils/rng';
 import { useStepPlayer } from './useStepPlayer';
 import { useAudioCues } from './useAudioCues';
 import { useUrlState } from './useUrlState';
-import { sorterUrlParams } from './urlParams';
+import { sorterUrlParams } from './urlParams/sorter';
 
 // Declared explicitly because the empty-array initializers below would
 // otherwise infer as `never[]` and reject every index written into them.

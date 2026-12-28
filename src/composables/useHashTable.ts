@@ -13,7 +13,7 @@ import { createRng, randomSeed } from '@/utils/rng';
 import { useStepPlayer } from './useStepPlayer';
 import { useAudioCues } from './useAudioCues';
 import { useUrlState } from './useUrlState';
-import { hashUrlParams } from './urlParams';
+import { hashUrlParams } from './urlParams/hash';
 
 /**
  * The scalar half of a `HashStep` — everything except the bucket array, which

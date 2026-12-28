@@ -10,7 +10,7 @@ import type { BSTNode, BSTStep, StepGenerator } from '@/types';
 import { createRng, randomSeed } from '@/utils/rng';
 import { playbackOf, useOperationPlayer } from './useOperationPlayer';
 import { useUrlState } from './useUrlState';
-import { bstUrlParams, BST_DEFAULTS } from './urlParams';
+import { bstUrlParams, BST_DEFAULTS } from './urlParams/trees';
 
 export type BSTOperation = 'insert' | 'search' | 'delete';
 

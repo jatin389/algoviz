@@ -11,7 +11,7 @@ import type { Rng } from '@/utils/rng';
 import { useStepPlayer } from './useStepPlayer';
 import { useAudioCues } from './useAudioCues';
 import { useUrlState } from './useUrlState';
-import { dpUrlParams } from './urlParams';
+import { dpUrlParams } from './urlParams/dp';
 
 /**
  * The scalar half of a `DpStep` — everything except the table itself, which is

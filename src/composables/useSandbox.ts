@@ -3,7 +3,7 @@ import type { SortStep } from '@/types';
 import { createRng, randomSeed } from '@/utils/rng';
 import { useStepPlayer } from './useStepPlayer';
 import { useUrlState } from './useUrlState';
-import { sandboxUrlParams } from './urlParams';
+import { sandboxUrlParams } from './urlParams/sandbox';
 import { runSandbox, replaySteps, SandboxError } from '@/sandbox/runSandbox';
 import type { SandboxRunHandle, SandboxRunResult } from '@/sandbox/runSandbox';
 import {

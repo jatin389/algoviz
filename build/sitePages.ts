@@ -35,6 +35,59 @@ const escapeHtml = (text: string) =>
 /** `/sorting` -> `sorting/`. The slash is the address GitHub Pages settles on. */
 const toUrlPath = (path: string) => (path === '/' ? '' : `${path.slice(1)}/`);
 
+/** Route name -> the view file that page opens with. */
+const PAGE_VIEWS: Record<string, string> = {
+  '/': 'LandingView',
+  '/about': 'AboutView',
+  '/cheat-sheet': 'CheatSheetView',
+  '/sorting': 'SortingView',
+  '/searching': 'SearchView',
+  '/dp': 'DpView',
+  '/pathfinding': 'PathfindingView',
+  '/bst': 'BstView',
+  '/heap': 'HeapView',
+  '/graph': 'GraphView',
+  '/mst': 'MstView',
+  '/hashing': 'HashTableView',
+  '/concurrency': 'ConcurrencyView',
+  '/sandbox': 'SandboxView',
+};
+
+/** The part of a built chunk this file needs. */
+export interface BuiltChunk {
+  fileName: string;
+  facadeModuleId: string | null;
+  isEntry: boolean;
+  imports: string[];
+}
+
+/**
+ * Every script a page needs, so the browser fetches them side by side instead of
+ * finding each one inside the last.
+ */
+export function chunksForPage(path: string, chunks: readonly BuiltChunk[]): string[] {
+  const byFile = new Map(chunks.map((chunk) => [chunk.fileName, chunk]));
+  const category = path.replace(/^\/embed/, '');
+  const views = [PAGE_VIEWS[category], ...(category === path ? [] : ['EmbedView'])].map((name) => {
+    const chunk = chunks.find((c) => c.facadeModuleId?.endsWith(`/${name}.vue`));
+    // A renamed view would only make its page a little slower, which nobody would
+    // notice, so say so here.
+    if (!chunk) throw new Error(`no built chunk for the page ${path}`);
+    return chunk;
+  });
+
+  const needed = new Set<string>();
+  const visit = (file: string) => {
+    const chunk = byFile.get(file);
+    // The entry is already a script tag in the shell.
+    if (!chunk || chunk.isEntry || needed.has(file)) return;
+    needed.add(file);
+    chunk.imports.forEach(visit);
+  };
+  views.forEach((view) => visit(view.fileName));
+  return [...needed];
+}
+
 interface HeadOptions {
   title: string;
   description: string;
@@ -42,10 +95,13 @@ interface HeadOptions {
   canonical?: string;
   siteUrl: string;
   indexed: boolean;
+  /** Addresses of scripts to start fetching at once. */
+  preload?: string[];
 }
 
 /** The part of `<head>` that differs between pages. */
-export function renderHead({ title, description, canonical, siteUrl, indexed }: HeadOptions) {
+export function renderHead(options: HeadOptions) {
+  const { title, description, canonical, siteUrl, indexed, preload = [] } = options;
   const t = escapeHtml(title);
   const d = escapeHtml(description);
   const image = `${siteUrl}og-image.png`;
@@ -63,6 +119,7 @@ export function renderHead({ title, description, canonical, siteUrl, indexed }: 
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
+    ...preload.map((href) => `<link rel="modulepreload" crossorigin href="${href}" />`),
   ]
     .filter(Boolean)
     .join('\n    ');
@@ -95,12 +152,18 @@ export function renderSitemap(siteUrl: string) {
 }
 
 /** Every file to write, keyed by its path inside the build folder. */
-export function buildSiteFiles(shell: string, options: SitePagesOptions): Map<string, string> {
+export function buildSiteFiles(
+  shell: string,
+  options: SitePagesOptions,
+  chunks: readonly BuiltChunk[] = [],
+): Map<string, string> {
   const { siteUrl, base, customDomain } = options;
   // A branch preview is a copy of the site. Listing it would compete with the
   // real one, so only the live build may be indexed.
   const isPreview = base.includes('/preview/');
   const files = new Map<string, string>();
+  const preloadFor = (path: string) =>
+    chunks.length ? chunksForPage(path, chunks).map((file) => base + file) : [];
 
   for (const page of INDEXED_PAGES) {
     const head = renderHead({
@@ -109,6 +172,7 @@ export function buildSiteFiles(shell: string, options: SitePagesOptions): Map<st
       canonical: siteUrl + toUrlPath(page.path),
       siteUrl,
       indexed: !isPreview,
+      preload: preloadFor(page.path),
     });
     files.set(
       `${toUrlPath(page.path)}index.html`,
@@ -117,7 +181,12 @@ export function buildSiteFiles(shell: string, options: SitePagesOptions): Map<st
   }
 
   for (const [name, page] of Object.entries(CATEGORY_PAGES)) {
-    const head = renderHead({ ...page, siteUrl, indexed: false });
+    const head = renderHead({
+      ...page,
+      siteUrl,
+      indexed: false,
+      preload: preloadFor(`/embed${page.path}`),
+    });
     files.set(`embed/${name}/index.html`, renderPage(shell, head));
   }
 
@@ -148,15 +217,19 @@ export function buildSiteFiles(shell: string, options: SitePagesOptions): Map<st
 
 export function sitePages(options: SitePagesOptions): Plugin {
   let outDir = 'dist';
+  let chunks: BuiltChunk[] = [];
   return {
     name: 'algoviz-site-pages',
     apply: 'build',
     configResolved(config) {
       outDir = join(config.root, config.build.outDir);
     },
+    writeBundle(_, bundle) {
+      chunks = Object.values(bundle).filter((file) => file.type === 'chunk');
+    },
     async closeBundle() {
       const shell = await readFile(join(outDir, 'index.html'), 'utf8');
-      for (const [path, content] of buildSiteFiles(shell, options)) {
+      for (const [path, content] of buildSiteFiles(shell, options, chunks)) {
         const file = join(outDir, path);
         await mkdir(dirname(file), { recursive: true });
         await writeFile(file, content);

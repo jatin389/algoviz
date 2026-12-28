@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { mount, flushPromises } from '@vue/test-utils';
 import { createRouter, createMemoryHistory } from 'vue-router';
 import type { LocationQueryRaw } from 'vue-router';
@@ -23,6 +23,8 @@ async function mountAt(path: string, query: LocationQueryRaw = {}) {
   await router.isReady();
 
   const wrapper = mount(App, { global: { plugins: [router] } });
+  // Views are loaded on demand, so wait for the one this address opens.
+  await vi.dynamicImportSettled();
   await flushPromises();
 
   return { wrapper, router };

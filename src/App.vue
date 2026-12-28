@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue';
 import { RouterLink, RouterView, useRoute } from 'vue-router';
-import { navRoutes } from '@/router';
+import { navRoutes, preloadView } from '@/router';
 import { useIsEmbed } from '@/composables/useIsEmbed';
 import ThemePicker from './components/ThemePicker.vue';
 import SiteFooter from './components/SiteFooter.vue';
@@ -80,6 +80,8 @@ watch(
           <li v-for="tab in navRoutes" :key="tab.path" class="shrink-0">
             <RouterLink
               :to="tab.path"
+              @pointerenter="preloadView(tab)"
+              @focus="preloadView(tab)"
               class="block whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-semibold transition-colors"
               :class="
                 route.name === tab.name

@@ -4,7 +4,7 @@ import type { HeapStep } from '@/types';
 import { createRng, randomSeed } from '@/utils/rng';
 import { playbackOf, useOperationPlayer } from './useOperationPlayer';
 import { useUrlState } from './useUrlState';
-import { heapUrlParams, HEAP_DEFAULTS } from './urlParams';
+import { heapUrlParams, HEAP_DEFAULTS } from './urlParams/trees';
 
 const NONE: readonly number[] = [];
 
