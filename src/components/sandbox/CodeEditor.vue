@@ -70,9 +70,7 @@ function onInput(event: Event) {
 <template>
   <AvPanel title="Your algorithm">
     <template #header>
-      <span class="text-[11px] text-ink-faint">
-        Tab indents · Esc then Tab to leave
-      </span>
+      <span class="text-[11px] text-ink-faint"> Tab indents · Esc then Tab to leave </span>
     </template>
 
     <div
@@ -88,11 +86,7 @@ function onInput(event: Event) {
         <!-- 2.75rem is tuned to fit two digits in the current mono face at
              text-xs; revisit this value if the mono face ever changes. -->
         <div :style="{ transform: `translateY(${-scrollTop}px)` }">
-          <div
-            v-for="n in lineNumbers"
-            :key="n"
-            class="px-2 leading-5 text-ink-faint"
-          >
+          <div v-for="n in lineNumbers" :key="n" class="px-2 leading-5 text-ink-faint">
             {{ n }}
           </div>
         </div>

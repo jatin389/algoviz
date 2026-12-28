@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useSorter } from '@/composables/useSorter';
 import { usePairedPlayback } from '@/composables/usePairedPlayback';
 import { useAudioCues } from '@/composables/useAudioCues';
@@ -12,6 +12,7 @@ import AvWorkbench from '@/components/ui/AvWorkbench.vue';
 import AvAlgorithmSelector from '@/components/ui/AvAlgorithmSelector.vue';
 import ControlsPanel from '../components/ControlsPanel.vue';
 import TransportBar from '@/components/TransportBar.vue';
+import { describeSort } from '@/narration';
 import CodePanel from '../components/CodePanel.vue';
 import DatasetPanel from '../components/DatasetPanel.vue';
 import SortStage from '@/components/sorting/SortStage.vue';
@@ -103,54 +104,47 @@ watch(sorter.seed, () => {
 watch(sorter.algoKey, () => {
   if (sorter.isDone.value) sorter.reset();
 });
+
+// In a race each side does something different on the same tick, so each gets
+// its own sentence, named.
+const caption = computed(() => {
+  const mine = sorter.current.value;
+  const own = mine && describeSort(mine, sorter.algoKey.value);
+  if (!compare.value) return own;
+  const theirs = rival.current.value;
+  const other = theirs && describeSort(theirs, rival.algoKey.value);
+  return own && other
+    ? `${sorter.currentAlgo.value.name}: ${own} ${rival.currentAlgo.value.name}: ${other}`
+    : null;
+});
 </script>
 
 <template>
   <AvWorkbench>
-    <!-- In compare mode the stage splits into two independent columns, each a
-         full chart and stats stack, so the race reads top to bottom. -->
+    <!-- In compare mode the charts sit side by side with the playback bar under
+         both, and their stats below it, so Run is on screen with the race. -->
     <template #stage>
       <div v-if="compare" class="grid gap-4 sm:grid-cols-2">
-        <div class="flex min-w-0 flex-col gap-4">
-          <SortStage
-            compact
-            :title="sorter.currentAlgo.value.name"
-            :array="sorter.array.value"
-            :comparing="sorter.highlights.comparing"
-            :swapping="sorter.highlights.swapping"
-            :sorted="sorter.highlights.sorted"
-            :max-value="sorter.maxValue.value"
-            :skin="skin"
-          />
-          <StatsDisplay
-            compact
-            :comparisons="sorter.stats.comparisons"
-            :swaps="sorter.stats.swaps"
-            :steps="sorter.stepCount.value"
-            :elapsed-ms="sorter.elapsedMs.value"
-            :status="sorter.status.value"
-          />
-        </div>
-        <div class="flex min-w-0 flex-col gap-4">
-          <SortStage
-            compact
-            :title="rival.currentAlgo.value.name"
-            :array="rival.array.value"
-            :comparing="rival.highlights.comparing"
-            :swapping="rival.highlights.swapping"
-            :sorted="rival.highlights.sorted"
-            :max-value="rival.maxValue.value"
-            :skin="skin"
-          />
-          <StatsDisplay
-            compact
-            :comparisons="rival.stats.comparisons"
-            :swaps="rival.stats.swaps"
-            :steps="rival.stepCount.value"
-            :elapsed-ms="rival.elapsedMs.value"
-            :status="rival.status.value"
-          />
-        </div>
+        <SortStage
+          compact
+          :title="sorter.currentAlgo.value.name"
+          :array="sorter.array.value"
+          :comparing="sorter.highlights.comparing"
+          :swapping="sorter.highlights.swapping"
+          :sorted="sorter.highlights.sorted"
+          :max-value="sorter.maxValue.value"
+          :skin="skin"
+        />
+        <SortStage
+          compact
+          :title="rival.currentAlgo.value.name"
+          :array="rival.array.value"
+          :comparing="rival.highlights.comparing"
+          :swapping="rival.highlights.swapping"
+          :sorted="rival.highlights.sorted"
+          :max-value="rival.maxValue.value"
+          :skin="skin"
+        />
       </div>
       <SortStage
         v-else
@@ -165,11 +159,32 @@ watch(sorter.algoKey, () => {
     </template>
 
     <template #transport>
-      <TransportBar v-model:speed="sorter.speed.value" :player="playback" />
+      <TransportBar v-model:speed="sorter.speed.value" :player="playback" :caption="caption" />
     </template>
 
-    <template v-if="!compare" #readout>
+    <template #readout>
+      <div v-if="compare" class="grid grid-cols-2 gap-4">
+        <StatsDisplay
+          compact
+          :title="sorter.currentAlgo.value.name"
+          :comparisons="sorter.stats.comparisons"
+          :swaps="sorter.stats.swaps"
+          :steps="sorter.stepCount.value"
+          :elapsed-ms="sorter.elapsedMs.value"
+          :status="sorter.status.value"
+        />
+        <StatsDisplay
+          compact
+          :title="rival.currentAlgo.value.name"
+          :comparisons="rival.stats.comparisons"
+          :swaps="rival.stats.swaps"
+          :steps="rival.stepCount.value"
+          :elapsed-ms="rival.elapsedMs.value"
+          :status="rival.status.value"
+        />
+      </div>
       <StatsDisplay
+        v-else
         :comparisons="sorter.stats.comparisons"
         :swaps="sorter.stats.swaps"
         :steps="sorter.stepCount.value"

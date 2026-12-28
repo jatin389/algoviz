@@ -125,7 +125,11 @@ export function useConcurrency() {
     runSearch();
     stats.total = 0;
 
-    if (keepSchedule && schedule.value.length > 0 && isValidSchedule(scenario.value, schedule.value)) {
+    if (
+      keepSchedule &&
+      schedule.value.length > 0 &&
+      isValidSchedule(scenario.value, schedule.value)
+    ) {
       selectSchedule(schedule.value);
       return;
     }

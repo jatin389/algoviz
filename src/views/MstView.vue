@@ -18,6 +18,7 @@ import { algorithms } from '@/algorithms/dsu';
 import { toneLegend } from '@/theme/tones';
 import AvWorkbench from '@/components/ui/AvWorkbench.vue';
 import TransportBar from '@/components/TransportBar.vue';
+
 import type { InspectorRow } from '@/components/ui/AvStepInspector.vue';
 import AvAlgorithmSelector from '@/components/ui/AvAlgorithmSelector.vue';
 import AvStepInspector from '@/components/ui/AvStepInspector.vue';
@@ -136,6 +137,8 @@ const inspectorRows = computed<InspectorRow[]>(() => {
     { label: 'Components left', value: String(mst.highlights.components) },
   ];
 });
+
+const caption = computed(() => mst.current.value?.explain ?? null);
 </script>
 
 <template>
@@ -171,7 +174,7 @@ const inspectorRows = computed<InspectorRow[]>(() => {
     </template>
 
     <template #transport>
-      <TransportBar v-model:speed="mst.speed.value" :player="mst" />
+      <TransportBar v-model:speed="mst.speed.value" :player="mst" :caption="caption" />
     </template>
 
     <template #readout>

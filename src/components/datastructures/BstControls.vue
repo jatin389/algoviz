@@ -2,11 +2,9 @@
 import { ref, computed } from 'vue';
 import AvButton from '@/components/ui/AvButton.vue';
 import AvPanel from '@/components/ui/AvPanel.vue';
-import AvSlider from '@/components/ui/AvSlider.vue';
 
 const props = defineProps<{
   canEdit: boolean;
-  speed: number;
 }>();
 
 const emit = defineEmits<{
@@ -14,8 +12,7 @@ const emit = defineEmits<{
   search: [value: number];
   remove: [value: number];
   seed: [count: number];
-  reset: [];
-  'update:speed': [value: number];
+  clear: [];
 }>();
 
 // `v-model` on an `<input type="number">` assigns a *number*, not a string —
@@ -49,7 +46,7 @@ function submitRemove() {
 </script>
 
 <template>
-  <AvPanel title="BST Controls">
+  <AvPanel title="Change it">
     <label class="block">
       <span class="mb-1.5 block text-sm font-medium text-ink-muted">Value</span>
       <input
@@ -74,25 +71,11 @@ function submitRemove() {
       </AvButton>
     </div>
 
-    <AvSlider
-      label="Speed"
-      class="mt-4"
-      :model-value="speed"
-      :min="1"
-      :max="100"
-      suffix="%"
-      @update:model-value="emit('update:speed', $event)"
-    />
-
     <div class="mt-4 grid grid-cols-2 gap-2">
       <AvButton variant="neutral" :disabled="!canEdit" @click="emit('seed', 10)">
         Random tree
       </AvButton>
-      <AvButton variant="neutral" :disabled="!canEdit" @click="emit('reset')"> Clear </AvButton>
+      <AvButton variant="neutral" :disabled="!canEdit" @click="emit('clear')"> Clear </AvButton>
     </div>
-
-    <p class="mt-3 text-center text-xs text-ink-faint">
-      Controls lock while an operation is playing.
-    </p>
   </AvPanel>
 </template>

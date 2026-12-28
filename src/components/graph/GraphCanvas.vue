@@ -88,6 +88,22 @@ function edgeStrokeWidth(edge: GraphEdge): number {
   return props.edgeTone.get(edge.id) === 'accepted' ? 3 : 2;
 }
 
+/** "N3, linked to N1, N2 and N8": the drawing's lines, for someone who cannot see them. */
+function nodeLabel(node: GraphNode): string {
+  const linked = props.edges
+    .filter((edge) => edge.from === node.id || edge.to === node.id)
+    .map((edge) => {
+      const other = nodeById.value.get(edge.from === node.id ? edge.to : edge.from);
+      return `${other?.label}${props.showWeights ? ` at ${edge.weight}` : ''}`;
+    });
+  const start = node.id === props.startId ? ', the starting point' : '';
+  return `${node.label}${start}, linked to ${linked.length ? linked.join(', ') : 'nothing'}`;
+}
+
+const graphLabel = computed(
+  () => `Graph with ${props.nodes.length} nodes and ${props.edges.length} links`,
+);
+
 function onNodeClick(id: NodeId) {
   if (!props.canEdit) return;
   emit('set-start', id);
@@ -102,7 +118,7 @@ function onNodeClick(id: NodeId) {
     </div>
 
     <div class="av-stage flex items-center justify-center rounded-xl bg-surface-alt p-3">
-      <svg viewBox="0 0 400 400" class="h-full w-full">
+      <svg viewBox="0 0 400 400" class="h-full w-full" role="group" :aria-label="graphLabel">
         <line
           v-for="edge in edges"
           :key="edge.id"
@@ -146,8 +162,16 @@ function onNodeClick(id: NodeId) {
         <g
           v-for="node in nodes"
           :key="node.id"
-          class="cursor-pointer"
+          class="av-node"
+          :class="canEdit ? 'cursor-pointer' : ''"
+          role="button"
+          :tabindex="canEdit ? 0 : -1"
+          :aria-disabled="!canEdit"
+          :aria-pressed="node.id === startId"
+          :aria-label="nodeLabel(node)"
           @click="onNodeClick(node.id)"
+          @keydown.enter.prevent="onNodeClick(node.id)"
+          @keydown.space.prevent="onNodeClick(node.id)"
         >
           <circle
             :cx="node.x"

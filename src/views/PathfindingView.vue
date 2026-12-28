@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { watch } from 'vue';
+import { computed, watch } from 'vue';
 import { usePathfinder } from '@/composables/usePathfinder';
 import { algorithms } from '@/algorithms/pathfinding';
 import AvWorkbench from '@/components/ui/AvWorkbench.vue';
 import TransportBar from '@/components/TransportBar.vue';
+import { describePath } from '@/narration';
 import AvAlgorithmSelector from '@/components/ui/AvAlgorithmSelector.vue';
 import PathfindingControls from '../components/pathfinding/PathfindingControls.vue';
 import GridCanvas from '../components/pathfinding/GridCanvas.vue';
@@ -15,6 +16,11 @@ const finder = usePathfinder();
 // the grid isn't left painted from a previous algorithm's run.
 watch(finder.algoKey, () => {
   if (finder.isDone.value) finder.reset();
+});
+
+const caption = computed(() => {
+  const step = finder.current.value;
+  return step && describePath(step, finder.algoKey.value);
 });
 </script>
 
@@ -38,7 +44,7 @@ watch(finder.algoKey, () => {
     </template>
 
     <template #transport>
-      <TransportBar v-model:speed="finder.speed.value" :player="finder" />
+      <TransportBar v-model:speed="finder.speed.value" :player="finder" :caption="caption" />
     </template>
 
     <template #readout>

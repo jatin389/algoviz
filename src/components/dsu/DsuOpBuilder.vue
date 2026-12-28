@@ -100,9 +100,7 @@ function clearOps() {
     <!-- Compose row -->
     <div class="flex flex-wrap items-end gap-2">
       <label class="block">
-        <span class="mb-1.5 block text-sm font-medium text-ink-muted">
-          Op
-        </span>
+        <span class="mb-1.5 block text-sm font-medium text-ink-muted"> Op </span>
         <select
           v-model="kindDraft"
           :disabled="!canEdit"
@@ -154,9 +152,7 @@ function clearOps() {
           :key="index"
           class="flex items-center justify-between gap-2 rounded-lg border border-line bg-surface-alt px-2.5 py-1.5 text-xs"
         >
-          <span class="font-mono font-semibold text-ink">
-            {{ index + 1 }}. {{ opLabel(op) }}
-          </span>
+          <span class="font-mono font-semibold text-ink"> {{ index + 1 }}. {{ opLabel(op) }} </span>
           <button
             type="button"
             :disabled="!canEdit"

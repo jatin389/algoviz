@@ -56,7 +56,6 @@ const cells = computed(() => [
   { label: 'Steps', value: props.steps.toLocaleString() },
   { label: 'Elapsed', value: `${(props.elapsedMs / 1000).toFixed(2)}s` },
 ]);
-
 </script>
 
 <template>

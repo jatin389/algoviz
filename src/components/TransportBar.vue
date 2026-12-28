@@ -22,14 +22,22 @@ const props = withDefaults(
     blocked?: boolean;
     /** What the main button says before a run starts. */
     runLabel?: string;
+    /** The step on screen as a sentence; null before the first one. */
+    caption?: string | null;
+    /** Shown in the caption's place until there is a step to describe. */
+    hint?: string;
   }>(),
-  { blocked: false, runLabel: 'Run' },
+  {
+    blocked: false,
+    runLabel: 'Run',
+    caption: null,
+    hint: 'Press Run to watch it, or use the arrow keys to go one step at a time.',
+  },
 );
 
 const speed = defineModel<number>('speed', { required: true });
 
 const isRunning = computed(() => props.player.isRunning.value);
-const lastIndex = computed(() => Math.max(0, props.player.bufferedCount.value - 1));
 const hasSteps = computed(() => props.player.bufferedCount.value > 0);
 
 const playLabel = computed(() => {
@@ -111,18 +119,34 @@ usePlaybackKeys({ toggle, stepBack, stepForward, reset, skipToEnd });
              total. AvSlider emits on every drag frame, so if it could address
              steps that have not been played yet, one flick to the right would
              pump the generator through all of them in a single frame. Skip to
-             end is the deliberate, unbounded version of that. -->
+             end is the deliberate, unbounded version of that.
+
+             Counted from 1, so it agrees with the Steps figure in the stats, and
+             0 is the moment before the first step. -->
         <AvSlider
           label="Step"
           :min="0"
-          :max="lastIndex"
-          :suffix="` / ${lastIndex}`"
+          :max="player.bufferedCount.value"
+          :suffix="` / ${player.bufferedCount.value}`"
           :disabled="!hasSteps"
-          :model-value="Math.max(0, player.cursor.value)"
-          @update:model-value="player.seek($event)"
+          :model-value="player.cursor.value + 1"
+          @update:model-value="player.seek($event - 1)"
         />
         <AvSlider v-model="speed" label="Speed" :min="1" :max="100" suffix="%" />
       </div>
     </div>
+
+    <!-- Two lines tall whatever it says, so the page does not jump on every step.
+         A screen reader hears it when someone steps or stops, and not while it is
+         playing, when a new sentence would cut off the last one many times a
+         second. -->
+    <p
+      class="nums mt-3 line-clamp-3 min-h-[2.5rem] border-t border-line pt-2.5 text-sm"
+      :class="caption ? 'text-ink' : 'text-ink-faint'"
+      :aria-live="isRunning ? 'off' : 'polite'"
+      data-testid="step-caption"
+    >
+      {{ caption ?? hint }}
+    </p>
   </section>
 </template>

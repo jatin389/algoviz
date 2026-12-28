@@ -6,6 +6,7 @@ import { algorithms, fmt } from '@/algorithms/dp';
 import type { DpCell, DpDep } from '@/algorithms/dp';
 import AvWorkbench from '@/components/ui/AvWorkbench.vue';
 import TransportBar from '@/components/TransportBar.vue';
+import { describeDp } from '@/narration';
 import type { InspectorRow } from '@/components/ui/AvStepInspector.vue';
 import AvAlgorithmSelector from '@/components/ui/AvAlgorithmSelector.vue';
 import AvStepInspector from '@/components/ui/AvStepInspector.vue';
@@ -61,6 +62,11 @@ const headline = computed(() => {
   if (dp.view.path.length > 0) return 'Tracing back through the branches that won';
   return null;
 });
+
+const caption = computed(() => {
+  const step = dp.current.value;
+  return step && describeDp(step);
+});
 </script>
 
 <template>
@@ -81,7 +87,12 @@ const headline = computed(() => {
     </template>
 
     <template #transport>
-      <TransportBar v-model:speed="dp.speed.value" :player="dp" :blocked="!dp.canRun.value" />
+      <TransportBar
+        v-model:speed="dp.speed.value"
+        :player="dp"
+        :caption="caption"
+        :blocked="!dp.canRun.value"
+      />
     </template>
 
     <template #readout>

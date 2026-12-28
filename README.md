@@ -108,7 +108,9 @@ Algorithm and data-structure logic is fully decoupled from rendering. Each algor
 
 That callback, `applyStep`, **must be idempotent and absolute** — it is called on forward ticks, backward scrubs and arbitrary seeks, so accumulating in it (`stats.steps += 1`) silently corrupts the moment a user scrubs back. Anything counted per-step comes from the player instead. Its counterpart `onAdvance` carries the effects that belong to *advancing* rather than to displaying — it fires only on forward advances, never on a backward scrub or a seek — which is what makes it safe to hang the audio cues off it.
 
-`useBST` and `useHeap` keep their own simpler driver: they animate a single operation per command, never pause, and their `reset()` destroys the structure rather than rewinding a run. They share only `useStepDelay`.
+`useBST` and `useHeap` have no single run to play: each insert, search or delete is a short run of its own that starts from wherever the last one ended. `useOperationPlayer` keeps the structure from before the current operation, plays the operation on the same step player, and folds the result in when the next one starts, so Reset undoes it.
+
+**Every step is also a sentence.** `src/narration/` turns a snapshot into plain words for the line under the playback bar, which a screen reader announces when someone steps. These are pure functions of one snapshot, for the same reason `applyStep` is. DP, union-find, MST and hashing already write an `explain` string where the arithmetic happens, so they show that. A new algorithm in an existing category gets sentences for free; `narration.test.ts` checks every step of every one of them.
 
 **`AvWorkbench` is the shared page shape.** It has five slots in reading order: `stage` (the picture), `transport` (the playback bar), `readout` (the numbers), `setup` (what you can change) and `details` (what explains it). On a wide screen `setup` is a column on the left. On a phone everything is one column in that order, with the transport pinned while you scroll. A new category fills the slots and gets both layouts.
 
@@ -159,6 +161,7 @@ src/
 │   └── search/, pathfinding/, datastructures/, graph/,   # per-category components
 │       dp/, dsu/, hashtable/, concurrency/, sandbox/
 ├── views/                   # one self-contained view per category
+├── narration/               # snapshot -> sentence, per category
 ├── router/                  # nav tabs derive from `navRoutes`; history.ts sets the address shape
 ├── site/                    # site name, links, and each page's title and text
 ├── main.ts

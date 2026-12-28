@@ -17,9 +17,7 @@ const trigger = ref<HTMLElement | null>(null);
 /** Roving focus target while the list is open. */
 const activeIndex = ref(0);
 
-const current = computed<ThemeMeta>(
-  () => themes.find((t) => t.name === theme.value) ?? themes[0],
-);
+const current = computed<ThemeMeta>(() => themes.find((t) => t.name === theme.value) ?? themes[0]);
 
 /** Group headings, in registry order, without hardcoding the group names. */
 const groups = computed(() => {
@@ -168,10 +166,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onDocumentPoin
               {{ item.blurb }}
             </span>
           </span>
-          <span
-            v-if="item.name === theme"
-            aria-hidden="true"
-            class="shrink-0 text-accent"
+          <span v-if="item.name === theme" aria-hidden="true" class="shrink-0 text-accent"
             >&checkmark;</span
           >
         </button>

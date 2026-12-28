@@ -57,12 +57,9 @@ const toneClass = computed(
          information you want *before* you press play, not after. Non-blocking
          on purpose: a confirmation gate would defeat the point of a link that
          just works. -->
-    <p
-      v-if="fromSharedLink"
-      class="mb-3 rounded-lg bg-accent-soft px-3 py-2 text-xs text-accent"
-    >
-      This code came from a shared link. It runs in an isolated frame with no access to this
-      page, but it is not code you wrote.
+    <p v-if="fromSharedLink" class="mb-3 rounded-lg bg-accent-soft px-3 py-2 text-xs text-accent">
+      This code came from a shared link. It runs in an isolated frame with no access to this page,
+      but it is not code you wrote.
     </p>
 
     <p v-if="error" class="text-sm text-danger">{{ error }}</p>
