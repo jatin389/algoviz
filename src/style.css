@@ -659,6 +659,11 @@
     height: clamp(260px, 46vh, 520px);
   }
   @media (max-width: 639px) {
+    /* A phone is tall and narrow, so 46% of its height is far more than a
+       picture this wide can fill. */
+    .av-stage {
+      height: clamp(220px, 36vh, 340px);
+    }
     .av-stage-compact {
       height: 180px;
     }

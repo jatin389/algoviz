@@ -11,6 +11,8 @@ const props = defineProps<{
   steps: number;
   elapsedMs: number;
   status: AlgoStatus;
+  /** Compare mode names each side; one set of stats on its own needs no name. */
+  title?: string;
   /** Two columns at every width, for a panel that only has half the page. */
   compact?: boolean;
 }>();
@@ -29,12 +31,12 @@ const cells = computed(() => [
 </script>
 
 <template>
-  <AvPanel title="Stats">
+  <AvPanel :title="title ?? 'Stats'">
     <template #header>
       <AvStatusPill :status="status" :label="statusLabel" />
     </template>
 
-    <div class="grid grid-cols-2 gap-2" :class="compact ? '' : 'sm:grid-cols-4'">
+    <div class="grid gap-2" :class="compact ? 'sm:grid-cols-2' : 'grid-cols-2 sm:grid-cols-4'">
       <AvStatCell v-for="cell in cells" :key="cell.label" :label="cell.label" :value="cell.value" />
     </div>
   </AvPanel>
