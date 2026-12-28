@@ -133,7 +133,7 @@ const caption = computed(() => {
 </script>
 
 <template>
-  <AvWorkbench>
+  <AvWorkbench setup-first>
     <template #stage>
       <AvPanel title="Heap">
         <div class="av-stage flex items-center justify-center rounded-xl bg-surface-alt p-3">
