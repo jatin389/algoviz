@@ -51,7 +51,9 @@ withDefaults(
       >
         <slot name="transport" />
       </div>
-      <div v-if="$slots.readout" class="min-w-0" :class="setupFirst ? 'order-4' : 'order-3'"><slot name="readout" /></div>
+      <div v-if="$slots.readout" class="min-w-0" :class="setupFirst ? 'order-4' : 'order-3'">
+        <slot name="readout" />
+      </div>
       <div v-if="$slots.details" class="order-5 flex min-w-0 flex-col gap-4">
         <slot name="details" />
       </div>

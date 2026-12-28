@@ -38,7 +38,6 @@ const props = withDefaults(
 const speed = defineModel<number>('speed', { required: true });
 
 const isRunning = computed(() => props.player.isRunning.value);
-const lastIndex = computed(() => Math.max(0, props.player.bufferedCount.value - 1));
 const hasSteps = computed(() => props.player.bufferedCount.value > 0);
 
 const playLabel = computed(() => {
@@ -120,15 +119,18 @@ usePlaybackKeys({ toggle, stepBack, stepForward, reset, skipToEnd });
              total. AvSlider emits on every drag frame, so if it could address
              steps that have not been played yet, one flick to the right would
              pump the generator through all of them in a single frame. Skip to
-             end is the deliberate, unbounded version of that. -->
+             end is the deliberate, unbounded version of that.
+
+             Counted from 1, so it agrees with the Steps figure in the stats, and
+             0 is the moment before the first step. -->
         <AvSlider
           label="Step"
           :min="0"
-          :max="lastIndex"
-          :suffix="` / ${lastIndex}`"
+          :max="player.bufferedCount.value"
+          :suffix="` / ${player.bufferedCount.value}`"
           :disabled="!hasSteps"
-          :model-value="Math.max(0, player.cursor.value)"
-          @update:model-value="player.seek($event)"
+          :model-value="player.cursor.value + 1"
+          @update:model-value="player.seek($event - 1)"
         />
         <AvSlider v-model="speed" label="Speed" :min="1" :max="100" suffix="%" />
       </div>
