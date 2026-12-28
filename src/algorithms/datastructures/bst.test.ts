@@ -1,6 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import type { BSTNode, BSTStep } from '@/types';
-import { insertBST, deleteBST, inOrderTraversal } from './bst';
+import {
+  insertBST,
+  deleteBST,
+  searchBST,
+  buildBST,
+  inOrderTraversal,
+  preOrderTraversal,
+} from './bst';
 
 function drain(generator: Generator<BSTStep, void, undefined>): BSTStep {
   let last: BSTStep | undefined;
@@ -101,5 +108,36 @@ describe('deleteBST', () => {
     const removingStep = steps.find((s) => s.phase === 'removing');
     expect(removingStep).toBeDefined();
     expect(steps[steps.length - 1].phase).toBe('deleted');
+  });
+});
+
+describe('searchBST', () => {
+  const tree = buildBST([50, 30, 70, 20, 40, 60, 80]);
+
+  it('finds a value, comparing once per level', () => {
+    const steps = [...searchBST(tree, 60)];
+    const last = steps[steps.length - 1];
+    expect(last.phase).toBe('found');
+    expect(last.done).toBe(true);
+    // 50 -> 70 -> 60
+    expect(steps.filter((s) => s.phase === 'searching')).toHaveLength(3);
+  });
+
+  it('reports a missing value, and an empty tree, as not found', () => {
+    expect(drain(searchBST(tree, 65)).phase).toBe('not-found');
+    expect(drain(searchBST(null, 1))).toMatchObject({ phase: 'not-found', done: true });
+  });
+
+  it('leaves the tree alone', () => {
+    expect(drain(searchBST(tree, 60)).tree).toEqual(tree);
+  });
+});
+
+describe('buildBST and preOrderTraversal', () => {
+  it('round-trip the exact shape, including after a two-child delete', () => {
+    const tree = drain(deleteBST(buildBST([50, 30, 70, 20, 40, 60, 80, 65]), 50)).tree;
+    const values = preOrderTraversal(tree);
+    expect(preOrderTraversal(buildBST(values))).toEqual(values);
+    expect(inOrderTraversal(buildBST(values))).toEqual(inOrderTraversal(tree));
   });
 });

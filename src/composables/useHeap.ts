@@ -1,8 +1,10 @@
-import { ref, reactive, computed, onScopeDispose } from 'vue';
-import { insertHeap, extractRootHeap } from '@/algorithms/datastructures/heap';
+import { ref, reactive, computed, onScopeDispose, watch } from 'vue';
+import { insertHeap, extractRootHeap, buildHeap } from '@/algorithms/datastructures/heap';
 import type { AlgoStatus, HeapStep, StepGenerator } from '@/types';
 import { createRng, randomSeed } from '@/utils/rng';
 import { useStepDelay } from './useStepDelay';
+import { useUrlState } from './useUrlState';
+import { heapUrlParams, HEAP_DEFAULTS } from './urlParams';
 
 /** Index buckets the array view paints for the step currently on screen. */
 interface HeapHighlights {
@@ -20,12 +22,13 @@ interface HeapHighlights {
 export function useHeap() {
   const heap = ref<number[]>([]);
   const isMinHeap = ref(true);
+  /** The settled heap, in array order. This is what the URL carries. */
+  const values = ref<number[]>([...HEAP_DEFAULTS.values]);
   const status = ref<AlgoStatus>('idle'); // this engine never pauses: idle | running | done
   const speed = ref(60);
   const highlights = reactive<HeapHighlights>({ comparing: [], swapping: [] });
   const stats = reactive({ comparisons: 0, swaps: 0, steps: 0 });
   const lastExtracted = ref<number | null>(null);
-  const seedValue = ref(randomSeed());
 
   let timer: ReturnType<typeof setTimeout> | null = null;
 
@@ -107,39 +110,48 @@ export function useHeap() {
   function toggleMode() {
     if (!canEdit.value) return;
     isMinHeap.value = !isMinHeap.value;
+    // The values have to be re-heaped, not just relabelled: a min-heap's array
+    // is not a max-heap, and "Extract Max" on it would hand back the smallest.
+    install(buildHeap(heap.value, isMinHeap.value));
   }
 
-  function reset() {
+  /** Show `next` immediately, with nothing highlighted and the counters at zero. */
+  function install(next: number[]) {
     clearTimer();
-    heap.value = [];
+    heap.value = next;
     lastExtracted.value = null;
     resetHighlights();
     resetStats();
     status.value = 'idle';
   }
 
-  /** Instantly insert `count` random values without animating. */
+  function reset() {
+    install([]);
+  }
+
+  /** Replace the heap with one built from `count` random values, without animating. */
   function seed(count: number) {
     if (!canEdit.value) return;
-    clearTimer();
     const target = Math.min(Math.max(0, Math.floor(count)), 200);
-    // Fresh Rng per call: a long-lived instance would keep advancing, so
-    // bulk-loading twice with the same seed would silently stop reproducing.
-    const rng = createRng(seedValue.value);
-    let a = heap.value;
-    for (let i = 0; i < target; i++) {
-      const value = rng.int(1, 99);
-      let last: HeapStep | undefined;
-      for (const step of insertHeap(a, value, isMinHeap.value)) last = step;
-      // insertHeap always yields at least a terminal snapshot, so the loop body
-      // ran; TypeScript just can't prove a for-of body executes.
-      a = last!.heap;
-    }
-    heap.value = a;
-    resetHighlights();
-    resetStats();
-    status.value = 'idle';
+    // A fresh seed per call, so pressing the button again gives a different heap.
+    const rng = createRng(randomSeed());
+    install(
+      buildHeap(
+        Array.from({ length: target }, () => rng.int(1, 99)),
+        isMinHeap.value,
+      ),
+    );
   }
+
+  // Hydrate BEFORE the first heap is built, or a shared link shows the default.
+  useUrlState(heapUrlParams({ values, isMinHeap, speed }));
+  install(buildHeap(values.value, isMinHeap.value));
+
+  // Only a settled heap is worth a link. Mid-operation snapshots would rewrite
+  // the address bar on every step.
+  watch([heap, status], () => {
+    if (status.value !== 'running') values.value = [...heap.value];
+  });
 
   // Stop the timer chain if the owning component unmounts mid-run; otherwise
   // tick() keeps recursing against a detached view forever.
@@ -153,7 +165,6 @@ export function useHeap() {
     highlights,
     stats,
     lastExtracted,
-    seedValue,
     canEdit,
     insert,
     extractRoot,

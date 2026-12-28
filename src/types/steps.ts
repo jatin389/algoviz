@@ -136,7 +136,13 @@ export interface BSTNode {
   right: BSTNode | null;
 }
 
-export type BSTPhase = 'searching' | 'inserted' | 'removing' | 'deleted' | 'not-found';
+export type BSTPhase =
+  | 'searching'
+  | 'found'
+  | 'inserted'
+  | 'removing'
+  | 'deleted'
+  | 'not-found';
 
 export interface BSTStep {
   tree: BSTNode | null;

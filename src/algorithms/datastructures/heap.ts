@@ -40,6 +40,19 @@ export function* insertHeap(
 }
 
 /**
+ * Build a heap by inserting `values` in order, without yielding. Feeding it an
+ * array that already is a heap returns that array unchanged, because no insert
+ * ever has to sift.
+ */
+export function buildHeap(values: readonly number[], isMinHeap: boolean): number[] {
+  let heap: number[] = [];
+  for (const value of values) {
+    for (const step of insertHeap(heap, value, isMinHeap)) heap = step.heap;
+  }
+  return heap;
+}
+
+/**
  * Remove and return the root (min or max): move the last element to the
  * root, then sift it down. Yields a single terminal snapshot on an empty
  * heap instead of throwing.

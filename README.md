@@ -11,7 +11,7 @@ Eleven independent categories, selectable from the top nav — each owns its own
 - **Sorting** — Bubble, Selection, Insertion, Merge, Quick, Heap, Shell, Comb, Counting, and Radix sort, each with a description and Big-O complexity card. Color-coded bars (unsorted/comparing/swapping/sorted) with smooth transitions, live comparisons/swaps/steps/elapsed stats. A code panel follows along as it runs, toggling between hand-written pseudocode and the generator's real source — highlighting the `yield` it is suspended at.
 - **Searching** — Linear and Binary Search over a sorted array, with random present/missing target pickers and a found/not-found result banner.
 - **Pathfinding** — BFS, DFS, Dijkstra, and A* on an editable grid. Draw walls by dragging, relocate start/end, randomize a maze, and watch the frontier/visited/path colors animate.
-- **BST** — interactive Binary Search Tree insert/delete, animated as a live SVG tree diagram.
+- **BST** — interactive Binary Search Tree insert/search/delete, animated as a live SVG tree diagram.
 - **Heap** — interactive min/max binary heap insert/extract, shown as both a tree diagram and its backing array.
 - **Graph** — BFS/DFS traversal, cycle detection and a bipartite check over a generated node-link graph; click any node to set the traversal start.
 - **DP** — eight dynamic-programming algorithms (Fibonacci, coin change, LIS, 0/1 knapsack, subset sum, LCS, edit distance, matrix chain) filling their table cell by cell. Each step shows the recurrence with that step's real numbers substituted in, arrows back to the cells it read, and — once the fill completes — a traceback that reconstructs the actual answer: the subsequence, the item set, the coin multiset, the parenthesisation. Hovering any filled cell explains it too, using the same function the generator itself used, so the two can never disagree.
@@ -61,7 +61,7 @@ the app, and `theme=` picks the palette — any of the eight theme names, plus
 the original `light` and `dark`, which map onto Daylight and Midnight.
 
 See **[docs/embedding.md](docs/embedding.md)** for the per-category param table
-and the known limits (BST and Heap are not embeddable; hand-painted pathfinding
+and the known limits (hand-painted pathfinding
 walls do not survive a link).
 
 ## Getting started
